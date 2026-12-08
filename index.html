@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    [ offroom ] — Zero-Trace End-to-End Encrypted RAM Chat
+    Copyright (C) 2026 offroom (https://offroom.org)
+    Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+    License text: https://www.gnu.org/licenses/agpl-3.0.html
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFC244" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Zero-trace, end-to-end encrypted chat room that lives strictly in your browser. No accounts, no databases, zero disk storage." />
+  <meta name="keywords" content="offroom, encrypted chat, zero-trace, E2EE, private messaging, P-256, AES-256-GCM, relay mesh, browser chat" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="[ offroom ]" />
+  <meta property="og:description" content="Zero-trace, end-to-end encrypted chat room that lives strictly in your browser. No accounts, no databases, zero disk storage." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./offroom-logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="./offroom-logo.png" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jySzzAM9Nff77NnrC/wti7rhFWx/BXFQi9y2QIAeXQk='; style-src 'sha256-xnZHXanAOR8KeIDiavI5SdPaufj2Q59IlVlauBeCZ5U='; img-src 'self' data:; connect-src wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script';" />
+  <link id="favicon-link" rel="icon" type="image/png" href="./offroom-logo.png">
+  <title>[ offroom ]</title>
+  <style>
+    /* ==========================================================================
+       OFFROOM CLASSIC DESIGN SYSTEM (YELLOW & VIBRANT GREEN — RAM EDITION)
+       ========================================================================== */
+    :root {
+      --zr-yellow: #FFC244;
+      --zr-yellow-light: #FFF3D1;
+      --zr-yellow-tint: #FFF9E8;
+      --zr-yellow-border: #E5A932;
+      --zr-green: #00A082;
+      --zr-green-dark: #007F67;
+      --zr-green-deep: #005E4C;
+      --zr-green-tint: #E6F6F3;
+      --zr-green-border: #B3E2D9;
+      --bg-white: #FFFFFF;
+      --zr-paper: #FCF8EE;
+      --box-gray: #F7F7F7;
+      --border-gray: #D6CEBE;
+      --border-input: #CFC6B4;
+      --border-composer: #E5D4A8;
+      --ink: #2C2C2C;
+      --ink-muted: #666666;
+      --green-ink: #007F67;
+      --green-bg: #E6F6F3;
+      --green-border: #99D9CD;
+      --amber-ink: #7A5800;
+      --amber-bg: #FFF7D6;
+      --amber-border: #E5B94C;
+      --offline-ink: #4B5563;
+      --offline-bg: #F3F4F6;
+      --offline-border: #D1D5DB;
+      --danger-bg: #B91C1C;
+      --danger-border: #991B1B;
+      --font-classic: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif;
+      --font-mono: ui-monospace, "Courier New", Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--zr-paper);
+      color: var(--ink);
+      font-family: var(--font-classic);
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.mode-home {
+      min-height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    body.mode-chat {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       TOP HEADER BAR (BRIGHT YELLOW #FFC244 + VIBRANT GREEN #00A082)
+       ========================================================================== */
+    .zr-topbar {
+      width: 100%;
+      background: var(--zr-yellow);
+      border-bottom: 1px solid var(--zr-yellow-border);
+      color: var(--zr-green);
+      flex-shrink: 0;
+    }
+
+    .zr-topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      height: 46px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .zr-brand {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--zr-green);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+      text-decoration: none;
+      user-select: none;
+      white-space: pre;
+    }
+
+    .logo-bracket {
+      color: var(--zr-green-dark);
+      font-weight: 400;
+    }
+
+    .zr-version {
+      align-self: baseline;
+      margin-left: 8px;
+      color: var(--zr-green-dark);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      opacity: 0.75;
+      text-shadow: none;
+      user-select: none;
+    }
+
+    .zr-nav-link {
+      background: transparent;
+      border: none;
+      color: var(--zr-green-dark);
+      font-family: var(--font-classic);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: lowercase;
+      cursor: pointer;
+      padding: 6px 8px;
+      text-decoration: none;
+    }
+
+    .zr-nav-link:hover {
+      color: var(--zr-green-deep);
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       HOME VIEW (CENTERED SINGLE-COLUMN STACKED PORTAL FOR MOBILE & DESKTOP)
+       ========================================================================== */
+    #home-view {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-white);
+    }
+
+    .portal-container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 680px) {
+      .portal-container {
+        padding: 20px 12px 32px;
+      }
+    }
+
+    .portal-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    /* Classic Main Welcome Box */
+    .main-panel {
+      width: 100%;
+      border: 1px solid var(--zr-yellow-border);
+      background: var(--bg-white);
+      border-radius: 0;
+    }
+
+    .box-header-primary {
+      border-bottom: 1px solid var(--zr-yellow-border);
+      color: var(--zr-green-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      letter-spacing: 0.01em;
+    }
+
+    .main-panel-body {
+      padding: 14px 16px 18px;
+    }
+
+    .welcome-lead {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .welcome-lead strong {
+      color: var(--zr-green);
+    }
+
+    .classic-list {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .classic-list li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+
+    .classic-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      width: 5px;
+      height: 5px;
+      background: var(--zr-green);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    /* Classic Stacked Info Boxes */
+    .sidebar-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .sidebar-box {
+      width: 100%;
+      border: 1px solid var(--border-gray);
+      background: var(--bg-white);
+      border-radius: 0;
+    }
+
+    .box-header-tint {
+      background: var(--zr-yellow-light);
+      border-bottom: 1px solid var(--zr-yellow-border);
+      color: var(--zr-green-dark);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+    }
+
+    .sidebar-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .how-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .how-list li {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .how-step-num {
+      font-weight: 700;
+      color: var(--zr-green-dark);
+      margin-right: 3px;
+    }
+
+    .why-text {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    /* Classic Beveled Buttons */
+    .zr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-classic);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 2px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background-color 0.1s ease;
+    }
+
+    .zr-btn:active {
+      transform: translateY(1px);
+    }
+
+    .zr-btn-primary {
+      background: var(--zr-green);
+      border: 1px solid var(--zr-green-dark);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      color: var(--bg-white);
+      padding: 8px 18px;
+      min-height: 34px;
+    }
+
+    .zr-btn-primary:hover {
+      background: var(--zr-green-dark);
+    }
+
+    .zr-btn-secondary {
+      background: var(--zr-yellow-tint);
+      border: 1px solid var(--zr-yellow-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      color: var(--zr-green-dark);
+      padding: 6px 14px;
+      min-height: 30px;
+      font-size: 11.5px;
+    }
+
+    .zr-btn-secondary:hover {
+      background: var(--zr-yellow-light);
+    }
+
+    /* Classic Footer */
+    .zr-footer {
+      margin-top: auto;
+      padding-top: 24px;
+      text-align: center;
+    }
+
+    .zr-footer-rule {
+      border: none;
+      border-top: 1px solid var(--zr-yellow-border);
+      margin: 0 0 10px;
+    }
+
+    .legal-disclaimer {
+      margin: 0 auto 4px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      max-width: 540px;
+    }
+
+    .copyright-line {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--zr-green-dark);
+    }
+
+    /* ==========================================================================
+       CHAT VIEW (CLASSIC WALL THREAD)
+       ========================================================================== */
+    #chat-view {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-white);
+      z-index: 20;
+    }
+
+    .chat-header {
+      width: 100%;
+      background: var(--zr-yellow);
+      border-bottom: 1px solid var(--zr-yellow-border);
+      flex-shrink: 0;
+    }
+
+    .chat-header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      min-height: 46px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chat-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .chat-mini-brand {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--zr-green);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+      letter-spacing: -0.02em;
+      white-space: pre;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-pill.waiting {
+      background: var(--bg-white);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+    }
+
+    .status-pill.connected {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border: 1px solid var(--green-border);
+    }
+
+    .status-pill.offline {
+      background: var(--offline-bg);
+      color: var(--offline-ink);
+      border: 1px solid var(--offline-border);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber-ink);
+      flex-shrink: 0;
+    }
+
+    .status-pill.connected .status-dot {
+      background: var(--zr-green);
+    }
+
+    .status-pill.offline .status-dot {
+      background: var(--offline-ink);
+    }
+
+    .chat-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    #copy-link-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--zr-green-dark);
+      border-radius: 2px;
+      background: var(--zr-green);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      font-family: var(--font-classic);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--bg-white);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #copy-link-btn:hover {
+      background: var(--zr-green-dark);
+    }
+
+    #destroy-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--danger-border);
+      border-radius: 2px;
+      background: var(--danger-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      font-family: var(--font-classic);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--bg-white);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #destroy-btn:hover {
+      background: var(--danger-border);
+    }
+
+    /* Classic Wall Message Stream */
+    .chat-body-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-white);
+    }
+
+    #messages {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Classic Wall-Style Bordered Card */
+    .msg-card {
+      width: 100%;
+      border: 1px solid var(--zr-green-border);
+      border-radius: 2px;
+      background: var(--bg-white);
+      overflow: hidden;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .msg-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      border-bottom: 1px solid var(--zr-green-border);
+    }
+
+    .msg-card.in .msg-card-header {
+      background: var(--zr-yellow-tint);
+    }
+
+    .msg-card.out .msg-card-header {
+      background: var(--zr-green-tint);
+    }
+
+    .msg-author {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--zr-green-dark);
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .msg-body {
+      padding: 8px 10px;
+      background: var(--bg-white);
+    }
+
+    .msg-text {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    /* Classic Typing Card with 3 Smooth Bouncing #00A082 Dots */
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 16px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--zr-green);
+      animation: zrDotBounce 1.15s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+
+    @keyframes zrDotBounce {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.35;
+      }
+      30% {
+        transform: translateY(-4px);
+        opacity: 1;
+      }
+    }
+
+    /* Classic Bottom Composer (#FFF9E8) */
+    .chat-composer {
+      width: 100%;
+      background: var(--zr-yellow-tint);
+      border-top: 1px solid var(--border-composer);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      flex-shrink: 0;
+    }
+
+    .chat-composer-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 8px 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    #msg-input {
+      flex: 1;
+      min-height: 36px;
+      max-height: 104px;
+      border: 1px solid var(--border-input);
+      border-radius: 2px;
+      padding: 7px 9px;
+      font-family: var(--font-classic);
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink);
+      background: var(--bg-white);
+      outline: none;
+      resize: none;
+      overflow-y: auto;
+    }
+
+    #msg-input::placeholder {
+      color: #888888;
+    }
+
+    #msg-input:focus {
+      border-color: var(--zr-green);
+    }
+
+    #send-btn {
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid var(--zr-green-dark);
+      border-radius: 2px;
+      background: var(--zr-green);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      font-family: var(--font-classic);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--bg-white);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #send-btn:hover {
+      background: var(--zr-green-dark);
+    }
+
+    #send-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    /* ==========================================================================
+       VERIFIED OPEN SOURCE MODAL (CLASSIC BOXED DIALOG)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 60;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 660px;
+      max-height: 85dvh;
+      background: var(--bg-white);
+      border: 1px solid var(--zr-yellow-border);
+      border-radius: 0;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: var(--zr-yellow);
+      border-bottom: 1px solid var(--zr-yellow-border);
+      color: var(--zr-green-dark);
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--zr-green-dark);
+    }
+
+    .modal-close {
+      background: var(--zr-green);
+      border: 1px solid var(--zr-green-dark);
+      border-radius: 2px;
+      color: var(--bg-white);
+      font-family: var(--font-classic);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--zr-green-dark);
+    }
+
+    .modal-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .source-viewer {
+      flex: 1;
+      min-height: 180px;
+      max-height: 54dvh;
+      overflow: auto;
+      background: var(--box-gray);
+      border: 1px solid var(--border-input);
+      border-radius: 2px;
+      padding: 10px;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink);
+      white-space: pre;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION
+       ========================================================================== */
+    .toast-banner {
+      position: fixed;
+      right: 14px;
+      bottom: auto;
+      top: auto;
+      transform: none;
+      background: var(--zr-green-deep);
+      border: 1px solid var(--zr-yellow);
+      color: var(--zr-yellow);
+      font-family: var(--font-classic);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 2px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 95;
+      white-space: nowrap;
+    }
+
+    body.mode-home .toast-banner {
+      bottom: 14px;
+      left: auto;
+    }
+
+    body.mode-chat .toast-banner {
+      top: 54px;
+      bottom: auto;
+      left: auto;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ==========================================================================
+       PRIVACY DOODLE WALLPAPER (SEAMLESS INLINE SVG, ZERO EXTERNAL REQUESTS)
+       Thin 1.2px line-art at 5.5% opacity on the warm off-white paper.
+       `xmlns` is an SVG namespace identifier only; nothing is fetched.
+       ========================================================================== */
+    body {
+      background-color: var(--zr-paper);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23007F67' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.055'%3E%3Cg transform='translate(20 26) rotate(-6)'%3E%3Crect x='1' y='11' width='26' height='19' rx='3'/%3E%3Cpath d='M7 11V7a7 7 0 0 1 14 0v4'/%3E%3Ccircle cx='14' cy='18.5' r='2.2'/%3E%3Cpath d='M14 20.7v3.8'/%3E%3C/g%3E%3Cg transform='translate(168 24) rotate(18)'%3E%3Ccircle cx='7' cy='7' r='6'/%3E%3Cpath d='M11.5 11.5 31 31'/%3E%3Cpath d='M23 23l4-4M27 27l4-4'/%3E%3C/g%3E%3Cg transform='translate(215 36) rotate(12) scale(.72)'%3E%3Crect x='1' y='11' width='26' height='19' rx='3'/%3E%3Cpath d='M7 11V7a7 7 0 0 1 14 0v4'/%3E%3Ccircle cx='14' cy='18.5' r='2.2'/%3E%3Cpath d='M14 20.7v3.8'/%3E%3C/g%3E%3Cg transform='translate(82 88) rotate(6)'%3E%3Cpath d='M14 0 27 5v9.5c0 8.2-5.4 13.4-13 16.5C6.4 27.9 1 22.7 1 14.5V5Z'/%3E%3Ccircle cx='14' cy='11' r='2.3'/%3E%3Cpath d='M14 13.3V18'/%3E%3C/g%3E%3Cg transform='translate(176 98) rotate(-5)'%3E%3Crect x='4' y='4' width='26' height='22' rx='2'/%3E%3Crect x='10' y='10' width='14' height='10' rx='1'/%3E%3Cpath d='M9 4V0M15 4V0M21 4V0M27 4V0M9 26v4M15 26v4M21 26v4M27 26v4M4 9H0M4 15H0M4 21H0M30 9h4M30 15h4M30 21h4'/%3E%3C/g%3E%3Cg transform='translate(108 146) rotate(-28) scale(.62)'%3E%3Ccircle cx='7' cy='7' r='6'/%3E%3Cpath d='M11.5 11.5 31 31'/%3E%3Cpath d='M23 23l4-4M27 27l4-4'/%3E%3C/g%3E%3Cg transform='translate(24 174) rotate(-4)'%3E%3Cpath d='M8 1H1v24h7'/%3E%3Cpath d='M30 1h7v24h-7'/%3E%3Cpath d='M13 8l4 3.6-4 3.6'/%3E%3Cpath d='M20 16h6'/%3E%3C/g%3E%3Cg transform='translate(150 176) rotate(3)'%3E%3Ccircle cx='5' cy='24' r='4.2'/%3E%3Ccircle cx='29' cy='6' r='4.2'/%3E%3Ccircle cx='32' cy='30' r='4.2'/%3E%3Cpath d='M8.2 21.2 25.8 8.8M9 26.8l19.4 2.6M31.5 10.2l.4 15.6'/%3E%3Crect x='16.5' y='14' width='8' height='6.5' rx='1.2'/%3E%3Cpath d='M18.5 14v-2a2 2 0 0 1 4 0v2'/%3E%3C/g%3E%3Cg transform='translate(214 188) rotate(-9) scale(.62)'%3E%3Cpath d='M14 0 27 5v9.5c0 8.2-5.4 13.4-13 16.5C6.4 27.9 1 22.7 1 14.5V5Z'/%3E%3Ccircle cx='14' cy='11' r='2.3'/%3E%3Cpath d='M14 13.3V18'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-position: 0 0;
+      background-size: 240px 240px;
+    }
+
+    /* Let the paper wallpaper show behind the cards and message stream. */
+    #home-view,
+    #chat-view,
+    .chat-body-wrap {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="mode-home">
+  <!-- ========================================================================
+     HOME SCREEN (YELLOW & VIBRANT GREEN PORTAL)
+     ======================================================================== -->
+  <div id="home-view">
+    <header class="zr-topbar">
+      <div class="zr-topbar-inner">
+        <div class="zr-brand" aria-label="offroom"><span class="logo-bracket">[</span> offroom <span class="logo-bracket">]</span><span class="zr-version">v1.0.0</span></div>
+        <button id="open-source-btn" class="zr-nav-link" type="button">open source</button>
+      </div>
+    </header>
+
+    <main class="portal-container">
+      <div class="portal-grid">
+        <!-- Main Panel: Welcome to Offroom! -->
+        <section class="main-panel" aria-labelledby="welcome-heading">
+          <div id="welcome-heading" class="box-header-primary">Welcome to Offroom!</div>
+          <div class="main-panel-body">
+            <p class="welcome-lead">
+              <strong>[ offroom ]</strong> is a zero-trace, end-to-end encrypted chat room that lives strictly in RAM.
+            </p>
+            <ul class="classic-list">
+              <li>No accounts, no databases, and zero disk storage.</li>
+              <li>Forward-secret AES-256-GCM + ECDH P-256 encryption inside your browser.</li>
+              <li>Blind relay routing prevents direct P2P IP leaks.</li>
+            </ul>
+            <div class="action-row">
+              <button id="create-btn" class="zr-btn zr-btn-primary" type="button">Start Secret Chat</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stacked Info Boxes: How it works? & Why offroom? -->
+        <div class="sidebar-column">
+          <aside class="sidebar-box" aria-labelledby="how-heading">
+            <div id="how-heading" class="box-header-tint">How it works?</div>
+            <div class="sidebar-body">
+              <ul class="how-list">
+                <li><span class="how-step-num">1.</span> Create a room and share the direct link with your peer.</li>
+                <li><span class="how-step-num">2.</span> Keys and messages are encrypted locally in browser memory.</li>
+                <li><span class="how-step-num">3.</span> Closing or destroying wipes session keys from RAM.</li>
+              </ul>
+            </div>
+          </aside>
+
+          <aside class="sidebar-box" aria-labelledby="why-heading">
+            <div id="why-heading" class="box-header-tint">Why offroom?</div>
+            <div class="sidebar-body">
+              <p class="why-text">
+                Most "private" apps still ask you to trust their servers and accounts. True privacy shouldn't require trust. Built by an independent researcher with one rule: <strong>don't trust—verify.</strong> Inspect the code yourself, or run it on your own terms.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <footer class="zr-footer">
+        <hr class="zr-footer-rule" />
+        <p class="legal-disclaimer">For lawful private communication only. Users are solely responsible for all content shared.</p>
+        <p class="copyright-line">a zero-trace production &bull; offroom &copy; 2026</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+     CHAT SCREEN (CLASSIC WALL THREAD)
+     ======================================================================== -->
+  <div id="chat-view" class="hidden" aria-hidden="true">
+    <header class="chat-header">
+      <div class="chat-header-inner">
+        <div class="chat-brand-group">
+          <span class="chat-mini-brand"><span class="logo-bracket">[</span> offroom <span class="logo-bracket">]</span></span>
+          <span id="status-pill" class="status-pill waiting">
+            <span class="status-dot"></span>
+            <span id="status-text">Waiting</span>
+          </span>
+        </div>
+        <div class="chat-actions">
+          <button id="copy-link-btn" type="button">Copy Link</button>
+          <button id="destroy-btn" type="button">Destroy</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="chat-scroll-area" class="chat-body-wrap">
+      <div id="messages"></div>
+    </div>
+
+    <div class="chat-composer">
+      <div class="chat-composer-inner">
+        <textarea
+          id="msg-input"
+          rows="1"
+          maxlength="1900"
+          placeholder="Write a message..."
+          autocomplete="off"
+          autocorrect="on"
+          spellcheck="true"
+          dir="auto"
+        ></textarea>
+        <button id="send-btn" type="button" disabled>Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+     VERIFIED OPEN SOURCE MODAL
+     ======================================================================== -->
+  <div id="source-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="source-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="source-modal-title" class="modal-title">Verified Open Source</h2>
+        <button id="close-source-x" class="modal-close" type="button" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body">
+        <pre id="source-code-viewer" class="source-viewer"></pre>
+        <div class="modal-actions">
+          <button id="copy-source-btn" class="zr-btn zr-btn-primary" type="button">Copy Code</button>
+          <button id="close-source-btn" class="zr-btn zr-btn-secondary" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+     TOAST FEEDBACK
+     ======================================================================== -->
+  <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* Runtime anti-framing guard: never run inside an iframe. */
+      if (window.top !== window.self) {
+        try {
+          document.body.textContent = "";
+        } catch (e) {}
+        return;
+      }
+
+      /* ======================================================================
+         1. BRAND ICON INITIALIZATION (USES ./offroom-logo.png ONLY)
+         ====================================================================== */
+      function initBrandIcons() {
+        /* Uses ./offroom-logo.png declared in <head> */
+      }
+
+      /* ======================================================================
+         2. PURE-JS CRYPTO PRIMITIVES (RETAINED FOR BIP-340 SCHNORR SIGNING)
+            SHA-256 / HMAC-SHA256 / HKDF-SHA256 / secp256k1 point math
+         ====================================================================== */
+      const K256 = new Uint32Array([
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ]);
+
+      function sha256(msg) {
+        const len = msg.length;
+        const bitLenHi = Math.floor((len * 8) / 0x100000000);
+        const bitLenLo = (len * 8) >>> 0;
+        const padLen = (((len + 8) >> 6) + 1) << 6;
+        const buf = new Uint8Array(padLen);
+        buf.set(msg);
+        buf[len] = 0x80;
+        const view = new DataView(buf.buffer);
+        view.setUint32(padLen - 8, bitLenHi, false);
+        view.setUint32(padLen - 4, bitLenLo, false);
+
+        let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        const w = new Uint32Array(64);
+
+        for (let offset = 0; offset < padLen; offset += 64) {
+          for (let i = 0; i < 16; i++) {
+            w[i] = view.getUint32(offset + (i << 2), false);
+          }
+          for (let i = 16; i < 64; i++) {
+            const x = w[i - 15];
+            const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+            const y = w[i - 2];
+            const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+          }
+          let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+          for (let i = 0; i < 64; i++) {
+            const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K256[i] + w[i]) >>> 0;
+            const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0;
+            d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+          h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+        }
+        const out = new Uint8Array(32);
+        const outView = new DataView(out.buffer);
+        outView.setUint32(0, h0, false); outView.setUint32(4, h1, false);
+        outView.setUint32(8, h2, false); outView.setUint32(12, h3, false);
+        outView.setUint32(16, h4, false); outView.setUint32(20, h5, false);
+        outView.setUint32(24, h6, false); outView.setUint32(28, h7, false);
+        return out;
+      }
+
+      function hmacSha256(key, data) {
+        let k = key.length > 64 ? sha256(key) : key;
+        const ipad = new Uint8Array(64 + data.length);
+        const opad = new Uint8Array(64 + 32);
+        for (let i = 0; i < 64; i++) {
+          const b = i < k.length ? k[i] : 0;
+          ipad[i] = b ^ 0x36;
+          opad[i] = b ^ 0x5c;
+        }
+        ipad.set(data, 64);
+        opad.set(sha256(ipad), 64);
+        return sha256(opad);
+      }
+
+      function hkdfSha256(ikm, salt, info, length) {
+        const prk = hmacSha256(salt, ikm);
+        const n = Math.ceil(length / 32);
+        const okm = new Uint8Array(n * 32);
+        let prev = new Uint8Array(0);
+        for (let i = 1; i <= n; i++) {
+          const input = new Uint8Array(prev.length + info.length + 1);
+          input.set(prev, 0);
+          input.set(info, prev.length);
+          input[input.length - 1] = i;
+          prev = hmacSha256(prk, input);
+          okm.set(prev, (i - 1) * 32);
+        }
+        return okm.slice(0, length);
+      }
+
+      /* secp256k1 Elliptic Curve Math — RETAINED ONLY for BIP-340 Schnorr signing of Nostr envelopes */
+      const P_256K1 = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn;
+      const N_256K1 = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n;
+      const GX = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n;
+      const GY = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n;
+
+      function modP(a) { const r = a % P_256K1; return r >= 0n ? r : r + P_256K1; }
+      function modN(a) { const r = a % N_256K1; return r >= 0n ? r : r + N_256K1; }
+
+      function modInv(a, m) {
+        let t = 0n, newT = 1n, r = m, newR = ((a % m) + m) % m;
+        while (newR !== 0n) {
+          const q = r / newR;
+          [t, newT] = [newT, t - q * newT];
+          [r, newR] = [newR, r - q * newR];
+        }
+        return t < 0n ? t + m : t;
+      }
+
+      function powMod(base, exp, mod) {
+        let res = 1n, b = base % mod, e = exp;
+        while (e > 0n) {
+          if (e & 1n) res = (res * b) % mod;
+          b = (b * b) % mod;
+          e >>= 1n;
+        }
+        return res;
+      }
+
+      function pointAdd(p1, p2) {
+        if (!p1) return p2;
+        if (!p2) return p1;
+        if (p1.x === p2.x) {
+          if (p1.y !== p2.y) return null;
+          const m = modP(3n * p1.x * p1.x * modInv(2n * p1.y, P_256K1));
+          const x = modP(m * m - 2n * p1.x);
+          const y = modP(m * (p1.x - x) - p1.y);
+          return { x, y };
+        }
+        const m = modP((p2.y - p1.y) * modInv(p2.x - p1.x, P_256K1));
+        const x = modP(m * m - p1.x - p2.x);
+        const y = modP(m * (p1.x - x) - p1.y);
+        return { x, y };
+      }
+
+      function pointMul(k, pt) {
+        let res = null, addend = pt, scalar = modN(k);
+        while (scalar > 0n) {
+          if (scalar & 1n) res = pointAdd(res, addend);
+          addend = pointAdd(addend, addend);
+          scalar >>= 1n;
+        }
+        return res;
+      }
+
+      function bytesToBigInt(b) {
+        let res = 0n;
+        for (let i = 0; i < b.length; i++) res = (res << 8n) | BigInt(b[i]);
+        return res;
+      }
+
+      function bigIntToBytes32(n) {
+        const out = new Uint8Array(32);
+        let v = n;
+        for (let i = 31; i >= 0; i--) {
+          out[i] = Number(v & 0xffn);
+          v >>= 8n;
+        }
+        return out;
+      }
+
+      function bytesToHex(b) {
+        let s = "";
+        for (let i = 0; i < b.length; i++) s += b[i].toString(16).padStart(2, "0");
+        return s;
+      }
+
+      function hexToBytes(hex) {
+        const out = new Uint8Array(hex.length >> 1);
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+        return out;
+      }
+
+      function b64UrlEncode(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function b64UrlDecode(str) {
+        if (typeof str !== "string" || str.length === 0 || str.length > 4096) {
+          throw new Error("invalid base64url length");
+        }
+        if (!/^[A-Za-z0-9_-]+$/.test(str) || str.length % 4 === 1) {
+          throw new Error("invalid base64url alphabet");
+        }
+        let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        if (b64UrlEncode(out) !== str) {
+          zeroizeBuffer(out);
+          throw new Error("non-canonical base64url");
+        }
+        return out;
+      }
+
+      function isHexString(value, length) {
+        return typeof value === "string" && value.length === length && /^[0-9a-f]+$/.test(value);
+      }
+
+      const FORBIDDEN_JSON_KEYS = new Set(["__proto__", "prototype", "constructor"]);
+
+      function cloneSafeJsonValue(value, depth) {
+        if (depth > 12) throw new Error("JSON nesting too deep");
+        if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+        if (typeof value === "number") {
+          if (!Number.isFinite(value)) throw new Error("non-finite JSON number");
+          return value;
+        }
+        if (Array.isArray(value)) {
+          if (value.length > 256) throw new Error("JSON array too large");
+          const arr = new Array(value.length);
+          for (let i = 0; i < value.length; i++) arr[i] = cloneSafeJsonValue(value[i], depth + 1);
+          return arr;
+        }
+        if (typeof value === "object") {
+          const keys = Object.keys(value);
+          if (keys.length > 64) throw new Error("JSON object too large");
+          const out = Object.create(null);
+          for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            if (FORBIDDEN_JSON_KEYS.has(k)) throw new Error("forbidden JSON key");
+            out[k] = cloneSafeJsonValue(value[k], depth + 1);
+          }
+          return out;
+        }
+        throw new Error("invalid JSON value");
+      }
+
+      function safeJsonParse(text, maxLength) {
+        if (typeof text !== "string" || text.length === 0 || text.length > maxLength) return null;
+        let parsed;
+        try { parsed = JSON.parse(text); } catch (e) { return null; }
+        try { return cloneSafeJsonValue(parsed, 0); } catch (e) { return null; }
+      }
+
+      function wipeUrlFragment() {
+        try {
+          if (window.location.hash) {
+            window.history.replaceState(null, "", window.location.pathname);
+          }
+        } catch (e) {}
+      }
+
+      function concatBytes(a, b) {
+        const out = new Uint8Array(a.length + b.length);
+        out.set(a, 0);
+        out.set(b, a.length);
+        return out;
+      }
+
+      function zeroizeBuffer(buf) {
+        if (buf && buf.fill) {
+          try { buf.fill(0); } catch (e) {}
+        }
+      }
+
+      function taggedHash(tag, msg) {
+        const tagHash = sha256(new TextEncoder().encode(tag));
+        const buf = new Uint8Array(64 + msg.length);
+        buf.set(tagHash, 0);
+        buf.set(tagHash, 32);
+        buf.set(msg, 64);
+        return sha256(buf);
+      }
+
+      /* BIP-340 Schnorr — deterministic aux + rejection sampling */
+      function schnorrSign(msgHash32, privBytes32) {
+        let d = modN(bytesToBigInt(privBytes32));
+        const P = pointMul(d, { x: GX, y: GY });
+        if ((P.y & 1n) !== 0n) d = N_256K1 - d;
+        const px = bigIntToBytes32(P.x);
+
+        let aux = sha256(concatBytes(privBytes32, msgHash32));
+
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const t = d ^ bytesToBigInt(taggedHash("BIP0340/aux", aux));
+          const nonceInput = new Uint8Array(96);
+          nonceInput.set(bigIntToBytes32(t), 0);
+          nonceInput.set(px, 32);
+          nonceInput.set(msgHash32, 64);
+          let k = modN(bytesToBigInt(taggedHash("BIP0340/nonce", nonceInput)));
+          if (k !== 0n) {
+            const R = pointMul(k, { x: GX, y: GY });
+            if ((R.y & 1n) !== 0n) k = N_256K1 - k;
+            const rx = bigIntToBytes32(R.x);
+            const chalInput = new Uint8Array(96);
+            chalInput.set(rx, 0);
+            chalInput.set(px, 32);
+            chalInput.set(msgHash32, 64);
+            const e = modN(bytesToBigInt(taggedHash("BIP0340/challenge", chalInput)));
+            const s = modN(k + e * d);
+            const sig = new Uint8Array(64);
+            sig.set(rx, 0);
+            sig.set(bigIntToBytes32(s), 32);
+            zeroizeBuffer(aux);
+            return bytesToHex(sig);
+          }
+          aux = sha256(concatBytes(aux, msgHash32));
+        }
+        zeroizeBuffer(aux);
+        throw new Error("Schnorr nonce generation failed after 10 attempts");
+      }
+
+      function randomBytes(len) {
+        if (!window.crypto || !window.crypto.getRandomValues) {
+          throw new Error("CSPRNG unavailable");
+        }
+        const buf = new Uint8Array(len);
+        window.crypto.getRandomValues(buf);
+        return buf;
+      }
+
+      /* BIP-340 Schnorr verification, used to authenticate every relay
+         envelope before it is allowed near the decryptor. */
+      function schnorrVerify(sigHex, msgHash32, pubHex) {
+        if (!isHexString(sigHex, 128) || !isHexString(pubHex, 64)) return false;
+        if (!(msgHash32 instanceof Uint8Array) || msgHash32.length !== 32) return false;
+        const sig = hexToBytes(sigHex);
+        const pub = hexToBytes(pubHex);
+        const px = bytesToBigInt(pub);
+        if (px <= 0n || px >= P_256K1) return false;
+
+        const ySq = (powMod(px, 3n, P_256K1) + 7n) % P_256K1;
+        let py = powMod(ySq, (P_256K1 + 1n) / 4n, P_256K1);
+        if (modP(py * py) !== ySq) return false;
+        if ((py & 1n) !== 0n) py = P_256K1 - py;
+
+        const r = bytesToBigInt(sig.subarray(0, 32));
+        const s = bytesToBigInt(sig.subarray(32, 64));
+        if (r >= P_256K1 || s >= N_256K1) return false;
+
+        const challengeInput = new Uint8Array(96);
+        challengeInput.set(sig.subarray(0, 32), 0);
+        challengeInput.set(pub, 32);
+        challengeInput.set(msgHash32, 64);
+        const e = modN(bytesToBigInt(taggedHash("BIP0340/challenge", challengeInput)));
+
+        const R = pointAdd(
+          pointMul(s, { x: GX, y: GY }),
+          pointMul(e, { x: px, y: P_256K1 - py })
+        );
+        if (!R) return false;
+        if ((R.y & 1n) !== 0n) return false;
+        return R.x === r;
+      }
+
+      /* ======================================================================
+         3. WEB CRYPTO RATCHET LAYER (NATIVE, HARDWARE-ACCELERATED)
+            ECDH P-256 + HKDF-SHA-256 + AES-256-GCM + skipped-key-tolerant ratchet
+            Wire format:
+              Bootstrap (mode 0x00):  modeByte(1) + nonce(12) + ciphertext
+              Ratchet   (mode 0x01):  modeByte(1) + nonce(12) + seqBytes(8) + ciphertext
+         ====================================================================== */
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder("utf-8", { fatal: true });
+      const PACKET_SIZE = 2048;
+      const MAX_SEEN_CACHE = 4096;
+      const SEEN_MAX_AGE_MS = 5 * 60 * 1000;
+      const MAX_SKIPPED_KEYS = 64;
+      const MAX_RATCHET_JUMP = 20000;
+      const MAX_OUTBOX = 25;
+      const MAX_MESSAGE_BYTES = 1900;
+      const SESSION_ID_HEX_LEN = 16;
+      const ECDH_PUB_HEX_LEN = 130;
+      const RELAY_PUB_HEX_LEN = 64;
+      const HANDSHAKE_NONCE_HEX_LEN = 32;
+      const MAX_EVENT_SKEW_SECONDS = 120;
+      const MAX_MESSAGE_SKEW_MS = 10 * 60 * 1000;
+      const MAX_RELAY_FRAME_CHARS = 65536;
+      const MAX_INCOMING_BACKLOG = 64;
+      const BOOTSTRAP_WIRE_LEN = 1 + 12 + 16 + PACKET_SIZE;
+      const RATCHET_WIRE_LEN = 1 + 12 + 8 + 16 + PACKET_SIZE;
+      const MAX_RATE_BUCKETS = 256;
+
+      function uint64ToBytes(n) {
+        const out = new Uint8Array(8);
+        let v = BigInt(n);
+        for (let i = 7; i >= 0; i--) {
+          out[i] = Number(v & 0xffn);
+          v >>= 8n;
+        }
+        return out;
+      }
+
+      function bytesToUint64(b) {
+        let n = 0n;
+        for (let i = 0; i < 8; i++) n = (n << 8n) | BigInt(b[i]);
+        return n;
+      }
+
+      async function webCryptoHkdf(ikm, salt, info, length) {
+        const key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+        const bits = await crypto.subtle.deriveBits(
+          { name: "HKDF", hash: "SHA-256", salt, info },
+          key,
+          length * 8
+        );
+        return new Uint8Array(bits);
+      }
+
+      async function webCryptoAesGcmEncrypt(keyBytes, iv, plaintext, aad) {
+        const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["encrypt"]);
+        const ct = await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv, additionalData: aad },
+          key,
+          plaintext
+        );
+        return new Uint8Array(ct);
+      }
+
+      async function webCryptoAesGcmDecrypt(keyBytes, iv, ciphertext, aad) {
+        const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["decrypt"]);
+        const pt = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv, additionalData: aad },
+          key,
+          ciphertext
+        );
+        return new Uint8Array(pt);
+      }
+
+      async function generateP256Keypair() {
+        return await crypto.subtle.generateKey(
+          { name: "ECDH", namedCurve: "P-256" },
+          false,
+          ["deriveBits"]
+        );
+      }
+
+      async function exportP256PublicRaw(key) {
+        const raw = await crypto.subtle.exportKey("raw", key);
+        return new Uint8Array(raw);
+      }
+
+      async function ecdhP256SharedBits(privateKey, publicKey) {
+        const bits = await crypto.subtle.deriveBits(
+          { name: "ECDH", public: publicKey },
+          privateKey,
+          256
+        );
+        return new Uint8Array(bits);
+      }
+
+      async function importP256PublicKey(rawBytes) {
+        return await crypto.subtle.importKey(
+          "raw",
+          rawBytes,
+          { name: "ECDH", namedCurve: "P-256" },
+          false,
+          []
+        );
+      }
+
+      /* Strict P-256 SEC1 point validation. WebCrypto rejects most invalid
+         points, but we never rely on that implicit behaviour alone. */
+      const P256_P = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
+      const P256_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;
+
+      function validateP256PublicRaw(raw) {
+        if (!(raw instanceof Uint8Array) || raw.length !== 65 || raw[0] !== 0x04) return false;
+        let x = 0n, y = 0n;
+        for (let i = 1; i <= 32; i++) x = (x << 8n) | BigInt(raw[i]);
+        for (let i = 33; i <= 64; i++) y = (y << 8n) | BigInt(raw[i]);
+        if (x <= 0n || y <= 0n || x >= P256_P || y >= P256_P) return false;
+        const left = (y * y) % P256_P;
+        const right = (((x * x) % P256_P) * x - 3n * x + P256_B) % P256_P;
+        return left === ((right + P256_P) % P256_P);
+      }
+
+      function padPacket(jsonBytes) {
+        const padded = new Uint8Array(PACKET_SIZE);
+        const noise = randomBytes(PACKET_SIZE);
+        padded.set(noise);
+        zeroizeBuffer(noise);
+        const copyLen = Math.min(jsonBytes.length, PACKET_SIZE - 2);
+        padded[0] = (copyLen >> 8) & 0xff;
+        padded[1] = copyLen & 0xff;
+        padded.set(jsonBytes.subarray(0, copyLen), 2);
+        return padded;
+      }
+
+      async function deriveBootstrapKey(roomSecret) {
+        return await webCryptoHkdf(
+          roomSecret,
+          encoder.encode("offroom-salt-v1"),
+          encoder.encode("offroom-bootstrap-aes-v1"),
+          32
+        );
+      }
+
+      async function deriveRootAndChainKeys(roomSecret, ecdhShared, peerEcPubHex, localEcPubHex, stillCurrent) {
+        const localPubHex = localEcPubHex || session.ecdhPubHex;
+        if (!isHexString(localPubHex, ECDH_PUB_HEX_LEN) ||
+            !isHexString(peerEcPubHex, ECDH_PUB_HEX_LEN) ||
+            localPubHex === peerEcPubHex) {
+          throw new Error("invalid ECDH identities");
+        }
+        const combined = concatBytes(roomSecret, ecdhShared);
+        let rootKey = null;
+        let sendChainKey = null;
+        let receiveChainKey = null;
+        try {
+          rootKey = await webCryptoHkdf(
+            combined,
+            encoder.encode("offroom-salt-v1"),
+            encoder.encode("offroom-root-v1"),
+            32
+          );
+          if (stillCurrent && !stillCurrent()) throw new Error("session superseded");
+          const localIsA = localPubHex < peerEcPubHex;
+          const sendLabel = localIsA ? "offroom-chain-a2b-v1" : "offroom-chain-b2a-v1";
+          const receiveLabel = localIsA ? "offroom-chain-b2a-v1" : "offroom-chain-a2b-v1";
+          sendChainKey = await webCryptoHkdf(
+            rootKey,
+            new Uint8Array(0),
+            encoder.encode(sendLabel),
+            32
+          );
+          if (stillCurrent && !stillCurrent()) throw new Error("session superseded");
+          receiveChainKey = await webCryptoHkdf(
+            rootKey,
+            new Uint8Array(0),
+            encoder.encode(receiveLabel),
+            32
+          );
+          if (stillCurrent && !stillCurrent()) throw new Error("session superseded");
+          const result = { sendChainKey, receiveChainKey };
+          sendChainKey = null;
+          receiveChainKey = null;
+          return result;
+        } finally {
+          zeroizeBuffer(combined);
+          zeroizeBuffer(rootKey);
+          zeroizeBuffer(sendChainKey);
+          zeroizeBuffer(receiveChainKey);
+          zeroizeBuffer(ecdhShared);
+        }
+      }
+
+      function buildPacketAad(mode, seqBytes, senderRelayPubHex) {
+        /* Domain-separated, fixed-width AAD: room channel, signer identity,
+           packet mode and ratchet sequence. Any relay-side mutation fails. */
+        return encoder.encode(
+          "offroom-aad-v2|" + session.channelHex + "|" + senderRelayPubHex +
+          "|" + mode + "|" + bytesToHex(seqBytes)
+        );
+      }
+
+      async function stepChainKey(chainKey, seqBytes) {
+        let msgKeyBytes = null;
+        let nextChainKey = null;
+        try {
+          msgKeyBytes = await webCryptoHkdf(
+            chainKey,
+            seqBytes,
+            encoder.encode("offroom-msg-v1"),
+            32
+          );
+          nextChainKey = await webCryptoHkdf(
+            chainKey,
+            seqBytes,
+            encoder.encode("offroom-chain-v1"),
+            32
+          );
+          const result = { msgKeyBytes, nextChainKey };
+          msgKeyBytes = null;
+          nextChainKey = null;
+          return result;
+        } finally {
+          /* L1: if the second derivation throws, the first message key has
+             not been handed to a caller yet and must not remain live. */
+          zeroizeBuffer(msgKeyBytes);
+          zeroizeBuffer(nextChainKey);
+        }
+      }
+
+      function clearSkippedKeys() {
+        if (!session.skippedMsgKeys) return;
+        for (const entry of session.skippedMsgKeys.values()) {
+          if (entry && entry.keyBytes) zeroizeBuffer(entry.keyBytes);
+        }
+        session.skippedMsgKeys.clear();
+      }
+
+      function zeroizeSkippedList(entries) {
+        for (let i = 0; i < entries.length; i++) {
+          if (entries[i] && entries[i].keyBytes) {
+            zeroizeBuffer(entries[i].keyBytes);
+            entries[i].keyBytes = null;
+          }
+        }
+        entries.length = 0;
+      }
+
+      function pruneSkippedKeys() {
+        const now = Date.now();
+        for (const [k, entry] of session.skippedMsgKeys) {
+          if (now - entry.ts > SEEN_MAX_AGE_MS) {
+            zeroizeBuffer(entry.keyBytes);
+            session.skippedMsgKeys.delete(k);
+          }
+        }
+        while (session.skippedMsgKeys.size > MAX_SKIPPED_KEYS) {
+          const oldestKey = session.skippedMsgKeys.keys().next().value;
+          const oldestEntry = session.skippedMsgKeys.get(oldestKey);
+          if (oldestEntry && oldestEntry.keyBytes) zeroizeBuffer(oldestEntry.keyBytes);
+          session.skippedMsgKeys.delete(oldestKey);
+        }
+      }
+
+      /* Encrypt one padded packet using per-message ratchet (AES-256-GCM) */
+      async function encryptRatchetPacket(obj, inheritedOwner, allowDestroying) {
+        const roomOwner = inheritedOwner || captureRoomIdentity();
+        if (!roomIdentityCurrent(roomOwner, allowDestroying)) throw new Error("session superseded");
+        if (!session.sendChainKey || !isHexString(session.relayPubHex, RELAY_PUB_HEX_LEN)) {
+          throw new Error("ratchet unavailable");
+        }
+        const jsonBytes = encoder.encode(JSON.stringify(obj));
+        if (jsonBytes.length > PACKET_SIZE - 2) {
+          zeroizeBuffer(jsonBytes);
+          throw new Error("packet payload too large");
+        }
+        const nextSeq = session.sendSeq + 1;
+        if (!Number.isSafeInteger(nextSeq) || nextSeq < 1) {
+          zeroizeBuffer(jsonBytes);
+          throw new Error("sequence exhausted");
+        }
+        const seqBytes = uint64ToBytes(nextSeq);
+        const nonce = randomBytes(12);
+        let step = null;
+        let padded = null;
+        let aad = null;
+        let ciphertext = null;
+        let committed = false;
+        try {
+          step = await stepChainKey(session.sendChainKey, seqBytes);
+          if (!roomIdentityCurrent(roomOwner, allowDestroying)) throw new Error("session superseded");
+          padded = padPacket(jsonBytes);
+          zeroizeBuffer(jsonBytes);
+          aad = buildPacketAad(1, seqBytes, session.relayPubHex);
+          ciphertext = await webCryptoAesGcmEncrypt(step.msgKeyBytes, nonce, padded, aad);
+          /* Commit barrier: no await may intervene between this ownership
+             proof and the send-chain/sequence writes below. */
+          if (!roomIdentityCurrent(roomOwner, allowDestroying)) throw new Error("session superseded");
+          zeroizeBuffer(session.sendChainKey);
+          session.sendChainKey = step.nextChainKey;
+          session.sendSeq = nextSeq;
+          committed = true;
+          const wire = new Uint8Array(1 + 12 + 8 + ciphertext.length);
+          wire[0] = 0x01;
+          wire.set(nonce, 1);
+          wire.set(seqBytes, 13);
+          wire.set(ciphertext, 21);
+          const encoded = b64UrlEncode(wire);
+          zeroizeBuffer(wire);
+          return encoded;
+        } finally {
+          /* Ownership loss before commit zeroizes every locally derived
+             buffer; the live send chain/sequence are never touched. */
+          zeroizeBuffer(jsonBytes);
+          zeroizeBuffer(padded);
+          zeroizeBuffer(aad);
+          zeroizeBuffer(ciphertext);
+          if (step) {
+            zeroizeBuffer(step.msgKeyBytes);
+            if (!committed) zeroizeBuffer(step.nextChainKey);
+          }
+          zeroizeBuffer(seqBytes);
+          zeroizeBuffer(nonce);
+        }
+      }
+
+      /* Encrypt in bootstrap mode (pre-handshake, using room-secret-derived AES key) */
+      async function encryptBootstrapPacket(obj, bootstrapKey, inheritedOwner, allowDestroying) {
+        const roomOwner = inheritedOwner || captureRoomIdentity();
+        if (!roomIdentityCurrent(roomOwner, allowDestroying)) throw new Error("session superseded");
+        if (!bootstrapKey || !isHexString(session.relayPubHex, RELAY_PUB_HEX_LEN)) {
+          throw new Error("bootstrap unavailable");
+        }
+        const nonce = randomBytes(12);
+        const jsonBytes = encoder.encode(JSON.stringify(obj));
+        if (jsonBytes.length > PACKET_SIZE - 2) {
+          zeroizeBuffer(jsonBytes);
+          zeroizeBuffer(nonce);
+          throw new Error("packet payload too large");
+        }
+        const padded = padPacket(jsonBytes);
+        zeroizeBuffer(jsonBytes);
+        const aad = buildPacketAad(0, new Uint8Array(8), session.relayPubHex);
+        let ciphertext = null;
+        try {
+          ciphertext = await webCryptoAesGcmEncrypt(bootstrapKey, nonce, padded, aad);
+          if (!roomIdentityCurrent(roomOwner, allowDestroying)) throw new Error("session superseded");
+          const wire = new Uint8Array(1 + 12 + ciphertext.length);
+          wire[0] = 0x00;
+          wire.set(nonce, 1);
+          wire.set(ciphertext, 13);
+          const encoded = b64UrlEncode(wire);
+          zeroizeBuffer(wire);
+          return encoded;
+        } finally {
+          zeroizeBuffer(jsonBytes);
+          zeroizeBuffer(padded);
+          zeroizeBuffer(aad);
+          zeroizeBuffer(ciphertext);
+          zeroizeBuffer(nonce);
+        }
+      }
+
+      /* Decrypt one padded packet — exact wire lengths, AAD-bound, replay-safe. */
+      async function decryptPacket(b64Str, bootstrapKey, senderRelayPubHex) {
+        const roomOwner = captureRoomIdentity();
+        const inflightNonces = session.inflightNonces;
+        if (!roomIdentityCurrent(roomOwner)) return null;
+        if (typeof b64Str !== "string" || b64Str.length === 0 || b64Str.length > 4096) return null;
+        if (!isHexString(senderRelayPubHex, RELAY_PUB_HEX_LEN)) return null;
+        let wire;
+        try { wire = b64UrlDecode(b64Str); } catch (e) { return null; }
+        if (wire.length < 1) { zeroizeBuffer(wire); return null; }
+        const mode = wire[0];
+        const expectedLength = mode === 0x00 ? BOOTSTRAP_WIRE_LEN : (mode === 0x01 ? RATCHET_WIRE_LEN : -1);
+        if (expectedLength < 0 || wire.length !== expectedLength) {
+          zeroizeBuffer(wire);
+          return null;
+        }
+
+        const nonce = wire.slice(1, 13);
+        const nonceHex = bytesToHex(nonce);
+        if (inflightNonces.has(nonceHex) || isRecentlySeen(session.seenNonces, nonceHex)) {
+          zeroizeBuffer(nonce);
+          zeroizeBuffer(wire);
+          return null;
+        }
+        inflightNonces.add(nonceHex);
+
+        let plaintext = null;
+        let seqBytes = null;
+        let ciphertext = null;
+        let aad = null;
+        let jsonBytes = null;
+        let completed = false;
+        try {
+          if (mode === 0x00) {
+            if (!bootstrapKey) return null;
+            ciphertext = wire.slice(13);
+            aad = buildPacketAad(0, new Uint8Array(8), senderRelayPubHex);
+            plaintext = await webCryptoAesGcmDecrypt(bootstrapKey, nonce, ciphertext, aad);
+            zeroizeBuffer(ciphertext);
+            zeroizeBuffer(aad);
+            if (!roomIdentityCurrent(roomOwner)) {
+              zeroizeBuffer(plaintext);
+              plaintext = null;
+              return null;
+            }
+          } else {
+            if (!session.receiveChainKey) return null;
+            if (senderRelayPubHex === session.relayPubHex) return null;
+            if (session.lockedPeerRelayPub && senderRelayPubHex !== session.lockedPeerRelayPub) return null;
+            seqBytes = wire.slice(13, 21);
+            const seqNum = Number(bytesToUint64(seqBytes));
+            if (!Number.isSafeInteger(seqNum) || seqNum < 1 || seqNum > 9007199254740991) return null;
+            ciphertext = wire.slice(21);
+            aad = buildPacketAad(1, seqBytes, senderRelayPubHex);
+
+            if (!roomIdentityCurrent(roomOwner)) {
+              zeroizeBuffer(ciphertext);
+              zeroizeBuffer(aad);
+              return null;
+            }
+            pruneSkippedKeys();
+            const seqKey = String(seqNum);
+
+            if (seqNum < session.receiveSeq) {
+              const cached = session.skippedMsgKeys.get(seqKey);
+              if (!cached) {
+                zeroizeBuffer(ciphertext);
+                zeroizeBuffer(aad);
+                return null;
+              }
+              plaintext = await webCryptoAesGcmDecrypt(cached.keyBytes, nonce, ciphertext, aad);
+              zeroizeBuffer(cached.keyBytes);
+              if (!roomIdentityCurrent(roomOwner)) {
+                zeroizeBuffer(plaintext);
+                plaintext = null;
+                zeroizeBuffer(ciphertext);
+                zeroizeBuffer(aad);
+                return null;
+              }
+              session.skippedMsgKeys.delete(seqKey);
+            } else {
+              const gap = seqNum - session.receiveSeq;
+              if (gap > MAX_RATCHET_JUMP) {
+                zeroizeBuffer(ciphertext);
+                zeroizeBuffer(aad);
+                return null;
+              }
+
+              let tempChain = session.receiveChainKey.slice();
+              const newlySkipped = [];
+              const firstRetainedSeq = Math.max(session.receiveSeq, seqNum - MAX_SKIPPED_KEYS);
+              let targetMsgKey = null;
+              /* Dedicated cleanup guard for the skipped-key derivation/commit
+                 window. Any exception or room-ownership loss before ownership
+                 transfer zeroizes every temporary chain/message key and clears
+                 the pending list. */
+              try {
+                for (let s = session.receiveSeq; s <= seqNum; s++) {
+                  const sBytes = uint64ToBytes(s);
+                  const step = await stepChainKey(tempChain, sBytes);
+                  if (!roomIdentityCurrent(roomOwner)) {
+                    zeroizeBuffer(sBytes);
+                    zeroizeBuffer(step.msgKeyBytes);
+                    zeroizeBuffer(step.nextChainKey);
+                    zeroizeBuffer(tempChain);
+                    tempChain = null;
+                    zeroizeBuffer(targetMsgKey);
+                    targetMsgKey = null;
+                    zeroizeSkippedList(newlySkipped);
+                    zeroizeBuffer(ciphertext);
+                    zeroizeBuffer(aad);
+                    return null;
+                  }
+                  zeroizeBuffer(tempChain);
+                  tempChain = step.nextChainKey;
+                  zeroizeBuffer(sBytes);
+                  if (s === seqNum) {
+                    targetMsgKey = step.msgKeyBytes;
+                  } else if (s >= firstRetainedSeq) {
+                    newlySkipped.push({ seq: String(s), keyBytes: step.msgKeyBytes });
+                  } else {
+                    zeroizeBuffer(step.msgKeyBytes);
+                  }
+                }
+
+                plaintext = await webCryptoAesGcmDecrypt(targetMsgKey, nonce, ciphertext, aad);
+                /* Commit barrier: no await may intervene between this ownership
+                   proof and the receive-chain/sequence/skipped-key writes. */
+                if (!roomIdentityCurrent(roomOwner)) {
+                  zeroizeBuffer(plaintext);
+                  plaintext = null;
+                  zeroizeBuffer(targetMsgKey);
+                  targetMsgKey = null;
+                  zeroizeBuffer(tempChain);
+                  tempChain = null;
+                  zeroizeSkippedList(newlySkipped);
+                  zeroizeBuffer(ciphertext);
+                  zeroizeBuffer(aad);
+                  return null;
+                }
+
+                zeroizeBuffer(targetMsgKey);
+                targetMsgKey = null;
+                zeroizeBuffer(session.receiveChainKey);
+                session.receiveChainKey = tempChain;
+                tempChain = null;
+                session.receiveSeq = seqNum + 1;
+
+                const now = Date.now();
+                for (let i = 0; i < newlySkipped.length; i++) {
+                  session.skippedMsgKeys.set(newlySkipped[i].seq, {
+                    keyBytes: newlySkipped[i].keyBytes,
+                    ts: now
+                  });
+                  newlySkipped[i].keyBytes = null;
+                  while (session.skippedMsgKeys.size > MAX_SKIPPED_KEYS) {
+                    const oldestKey = session.skippedMsgKeys.keys().next().value;
+                    const oldestEntry = session.skippedMsgKeys.get(oldestKey);
+                    if (oldestEntry && oldestEntry.keyBytes) zeroizeBuffer(oldestEntry.keyBytes);
+                    session.skippedMsgKeys.delete(oldestKey);
+                  }
+                }
+                newlySkipped.length = 0;
+                pruneSkippedKeys();
+              } catch (e) {
+                zeroizeBuffer(targetMsgKey);
+                targetMsgKey = null;
+                zeroizeBuffer(tempChain);
+                tempChain = null;
+                zeroizeSkippedList(newlySkipped);
+                zeroizeBuffer(ciphertext);
+                zeroizeBuffer(aad);
+                return null;
+              }
+            }
+            zeroizeBuffer(ciphertext);
+            zeroizeBuffer(aad);
+          }
+
+          if (!plaintext || plaintext.length < 2) return null;
+          const len = (plaintext[0] << 8) | plaintext[1];
+          if (len < 1 || len > PACKET_SIZE - 2) return null;
+          jsonBytes = plaintext.slice(2, 2 + len);
+          const text = decoder.decode(jsonBytes);
+          zeroizeBuffer(jsonBytes);
+          const parsed = safeJsonParse(text, PACKET_SIZE);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+          completed = true;
+          return { data: parsed, mode };
+        } catch (e) {
+          return null;
+        } finally {
+          inflightNonces.delete(nonceHex);
+          zeroizeBuffer(plaintext);
+          zeroizeBuffer(jsonBytes);
+          zeroizeBuffer(ciphertext);
+          zeroizeBuffer(aad);
+          zeroizeBuffer(nonce);
+          zeroizeBuffer(seqBytes);
+          zeroizeBuffer(wire);
+          if (completed && roomIdentityCurrent(roomOwner)) {
+            rememberBoundedWithExpiry(session.seenNonces, nonceHex);
+          }
+        }
+      }
+
+      /* ======================================================================
+         4. GLOBAL MULTI-RELAY MESH (KIND 20420 + #p) & HANDSHAKE STATE MACHINE
+            Smart relay pool + instant mobile background/foreground wake-up
+         ====================================================================== */
+      const RELAY_CANDIDATES = [
+        "wss://relay.damus.io",
+        "wss://nos.lol",
+        "wss://relay.primal.net",
+        "wss://offchain.pub",
+        "wss://relay.nostr.band",
+        "wss://nostr.wine",
+        "wss://relay.snort.social",
+        "wss://relay.current.fyi",
+        "wss://nostr.mom",
+        "wss://nostr.oxtr.dev",
+        "wss://relay.nostr.bg",
+        "wss://eden.nostr.land",
+        "wss://nostr-pub.wellorder.net",
+        "wss://relay.0xchat.com",
+        "wss://relay.orangepill.dev",
+        "wss://nostr.fmt.wiz.biz",
+        "wss://relay.mostr.pub",
+        "wss://nostr.bitcoiner.social"
+      ];
+
+      const CORE_RELAY_COUNT = 3;
+      const MAX_ACTIVE_RELAYS = 6;
+
+      function rememberBoundedWithExpiry(map, key) {
+        const now = Date.now();
+        for (const [k, v] of map) {
+          if (now - v > SEEN_MAX_AGE_MS) map.delete(k);
+        }
+        if (map.has(key)) return false;
+        if (map.size >= MAX_SEEN_CACHE) {
+          const oldest = map.keys().next().value;
+          map.delete(oldest);
+        }
+        map.set(key, now);
+        return true;
+      }
+
+      function isRecentlySeen(map, key) {
+        const ts = map.get(key);
+        if (ts === undefined) return false;
+        if (Date.now() - ts > SEEN_MAX_AGE_MS) {
+          map.delete(key);
+          return false;
+        }
+        return true;
+      }
+
+      function allowRate(bucket, key, limit, windowMs) {
+        const now = Date.now();
+        const mapKey = bucket + "|" + key;
+        let entry = session.controlRates.get(mapKey);
+        if (!entry || now - entry.start >= windowMs) {
+          entry = { start: now, count: 0 };
+        }
+        if (entry.count >= limit) return false;
+        entry.count++;
+        session.controlRates.set(mapKey, entry);
+        if (session.controlRates.size > MAX_RATE_BUCKETS) {
+          const oldest = session.controlRates.keys().next().value;
+          session.controlRates.delete(oldest);
+        }
+        return true;
+      }
+
+      const session = {
+        active: false,
+        destroyed: false,
+        destroying: false,
+        sessionId: "",
+        roomSecret: null,
+        channelHex: "",
+        sendChainKey: null,
+        receiveChainKey: null,
+        sendSeq: 0,
+        receiveSeq: 1,
+        skippedMsgKeys: new Map(),
+        bootstrapKey: null,
+        bootstrapDone: false,
+        ecdhKeyPair: null,
+        ecdhPubRaw: null,
+        ecdhPubHex: "",
+        peerEcPubKey: null,
+        relayPriv: null,
+        relayPubHex: "",
+        subId: "",
+        sockets: [],
+        relayPool: [],
+        maxActiveRelays: MAX_ACTIVE_RELAYS,
+        connectIndex: 0,
+        reconnectTimers: [],
+        helloTimer: null,
+        pingTimer: null,
+        presenceTimer: null,
+        channel: null,
+        seenEventIds: new Map(),
+        seenNonces: new Map(),
+        inflightNonces: new Set(),
+        outboxQueue: [],
+        peerState: "waiting",
+        lockedPeerPub: "",
+        lockedPeerSid: "",
+        lockedPeerRelayPub: "",
+        lockedPeerHelloNonce: "",
+        deferredPeerSid: "",
+        deferredPeerHelloNonce: "",
+        peerEcPubHex: "",
+        handshakeAcked: false,
+        handshakeClaimedSid: "",
+        pendingHelloNonce: "",
+        pendingHelloSid: "",
+        sentAckNonces: new Map(),
+        controlRates: new Map(),
+        receiveQueue: Promise.resolve(),
+        incomingBacklog: 0,
+        sendQueue: Promise.resolve(),
+        entering: false,
+        roomInitEpoch: 0,
+        roomInitOwner: 0,
+        lastPeerSeen: 0,
+        peerTypingTimer: null,
+        lastTypingSent: 0,
+        postConnectHellos: 0,
+        connectedRelayCount: 0,
+      };
+
+      /* Monotonic room-init generation. Every destroy/wipe or newer enterRoom()
+         invalidates all older asynchronous continuations. */
+      function invalidateRoomInit() {
+        session.roomInitEpoch += 1;
+        return session.roomInitEpoch;
+      }
+
+      /* Capture the live room generation plus the identity fields that must
+         remain unchanged across an asynchronous handshake continuation. */
+      function captureRoomIdentity() {
+        return {
+          epoch: session.roomInitEpoch,
+          sessionId: session.sessionId,
+          channelHex: session.channelHex,
+          ecdhPubHex: session.ecdhPubHex,
+          roomSecret: session.roomSecret
+        };
+      }
+
+      /* `allowDestroying` is reserved for the final BURN packet: it keeps every
+         room-generation/identity check active but permits the short
+         destroy-notify window before performWipe() clears the room. */
+      function roomIdentityCurrent(identity, allowDestroying) {
+        return !!identity &&
+          session.active &&
+          !session.destroyed &&
+          (allowDestroying === true || !session.destroying) &&
+          session.roomInitEpoch === identity.epoch &&
+          session.sessionId === identity.sessionId &&
+          session.channelHex === identity.channelHex &&
+          session.ecdhPubHex === identity.ecdhPubHex &&
+          session.roomSecret === identity.roomSecret;
+      }
+
+      function initRelayPool() {
+        session.relayPool = RELAY_CANDIDATES.map(url => ({
+          url,
+          socket: null,
+          healthy: true,
+          connected: false,
+          failures: 0,
+          lastEvent: 0,
+          rejectedKind20420: false,
+          requiresAuth: false,
+          isCore: false
+        }));
+        for (let i = 0; i < Math.min(CORE_RELAY_COUNT, session.relayPool.length); i++) {
+          session.relayPool[i].isCore = true;
+        }
+      }
+
+      function countActiveRelays() {
+        let n = 0;
+        for (let i = 0; i < session.relayPool.length; i++) {
+          if (session.relayPool[i].socket != null) n++;
+        }
+        return n;
+      }
+
+      function findStandbyRelay(preferCore = false) {
+        for (let i = 0; i < session.relayPool.length; i++) {
+          const r = session.relayPool[i];
+          if (preferCore && !r.isCore) continue;
+          if (r.healthy && !r.connected && r.socket == null && !r.rejectedKind20420 && !r.requiresAuth) {
+            return i;
+          }
+        }
+        if (!preferCore) {
+          for (let i = 0; i < session.relayPool.length; i++) {
+            const r = session.relayPool[i];
+            if (r.healthy && !r.connected && r.socket == null && !r.rejectedKind20420 && !r.requiresAuth) {
+              return i;
+            }
+          }
+        }
+        return -1;
+      }
+
+      function markRelayUnhealthy(idx, reason) {
+        if (idx < 0 || idx >= session.relayPool.length) return;
+        const r = session.relayPool[idx];
+        if (reason === "kind20420") r.rejectedKind20420 = true;
+        if (reason === "auth") r.requiresAuth = true;
+        r.healthy = false;
+        r.connected = false;
+        try {
+          if (r.socket) {
+            r.socket.onopen = null;
+            r.socket.onmessage = null;
+            r.socket.onclose = null;
+            r.socket.onerror = null;
+            r.socket.close();
+          }
+        } catch (e) {}
+        r.socket = null;
+        if (countActiveRelays() < session.maxActiveRelays) {
+          const standby = findStandbyRelay(r.isCore);
+          if (standby >= 0) openRelaySocket(standby);
+        }
+      }
+
+      function openRelaySocket(idx) {
+        const roomOwner = captureRoomIdentity();
+        if (!roomIdentityCurrent(roomOwner)) return;
+        if (idx < 0 || idx >= session.relayPool.length) return;
+        const capturedPool = session.relayPool;
+        const r = capturedPool[idx];
+        if (r.connected || r.socket != null || !r.healthy) return;
+        if (countActiveRelays() >= session.maxActiveRelays && !r.connected) return;
+
+        const url = r.url;
+        let ws = null;
+        try {
+          ws = new WebSocket(url);
+          r.socket = ws;
+          session.sockets[idx] = ws;
+
+          /* A callback may only touch state when the room, relay pool, relay
+             entry, and socket are all the exact objects this call created. */
+          const relaySocketCurrent = function () {
+            return roomIdentityCurrent(roomOwner) &&
+              session.relayPool === capturedPool &&
+              session.relayPool[idx] === r &&
+              r.socket === ws;
+          };
+          /* After onclose/onerror intentionally clears r.socket, a reconnect
+             timer only needs to prove the room, pool, and relay entry are
+             still the captured ones before attempting openRelaySocket(). */
+          const relayEntryCurrent = function () {
+            return roomIdentityCurrent(roomOwner) &&
+              session.relayPool === capturedPool &&
+              session.relayPool[idx] === r;
+          };
+
+          ws.onopen = function () {
+            if (!relaySocketCurrent()) {
+              try {
+                ws.onopen = null;
+                ws.onmessage = null;
+                ws.onclose = null;
+                ws.onerror = null;
+                ws.close();
+              } catch (e) {}
+              return;
+            }
+            r.connected = true;
+            r.lastEvent = Date.now();
+            r.failures = 0;
+            session.reconnectAttempts = session.reconnectAttempts || [];
+            session.reconnectAttempts[idx] = 0;
+            try {
+              const subFilter = {
+                kinds: [20420],
+                "#p": [roomOwner.channelHex]
+              };
+              ws.send(JSON.stringify(["REQ", session.subId, subFilter]));
+              setTimeout(function () {
+                if (relaySocketCurrent() && ws.readyState === WebSocket.OPEN) {
+                  sendPresencePacket();
+                }
+              }, 250);
+            } catch (e) {}
+          };
+
+          ws.onmessage = function (msgEvent) {
+            if (!relaySocketCurrent()) return;
+            try {
+              if (typeof msgEvent.data !== "string" || msgEvent.data.length > MAX_RELAY_FRAME_CHARS) return;
+              const parsed = safeJsonParse(msgEvent.data, MAX_RELAY_FRAME_CHARS);
+              r.lastEvent = Date.now();
+              if (!Array.isArray(parsed) || parsed.length < 2) return;
+
+              if (parsed[0] === "OK") {
+                const accepted = parsed[2] === true;
+                const reason = typeof parsed[3] === "string" ? parsed[3].slice(0, 256) : "";
+                if (!accepted) {
+                  const lower = reason.toLowerCase();
+                  if (lower.indexOf("kind") >= 0 || lower.indexOf("20420") >= 0) {
+                    if (relaySocketCurrent()) markRelayUnhealthy(idx, "kind20420");
+                    return;
+                  }
+                  if (lower.indexOf("auth") >= 0 || lower.indexOf("nip-42") >= 0) {
+                    if (relaySocketCurrent()) markRelayUnhealthy(idx, "auth");
+                    return;
+                  }
+                }
+                return;
+              }
+              if (parsed[0] === "NOTICE") {
+                const msg = typeof parsed[1] === "string" ? parsed[1].toLowerCase() : "";
+                if (msg.indexOf("kind") >= 0 || msg.indexOf("20420") >= 0 || msg.indexOf("auth") >= 0 || msg.indexOf("nip-42") >= 0) {
+                  if (relaySocketCurrent()) {
+                    markRelayUnhealthy(idx, msg.indexOf("auth") >= 0 || msg.indexOf("nip-42") >= 0 ? "auth" : "kind20420");
+                  }
+                  return;
+                }
+                return;
+              }
+
+              if (parsed[0] === "EVENT" && parsed.length === 3 && parsed[1] === session.subId) {
+                if (relaySocketCurrent()) enqueueIncomingEvent(parsed[2], roomOwner);
+              }
+            } catch (e) {}
+          };
+
+          const scheduleReconnect = function () {
+            if (!relaySocketCurrent()) return;
+            r.connected = false;
+            r.socket = null;
+            if (session.reconnectTimers[idx]) clearTimeout(session.reconnectTimers[idx]);
+            const attempt = (session.reconnectAttempts[idx] || 0) + 1;
+            session.reconnectAttempts[idx] = attempt;
+            const delay = Math.min(20000, Math.floor(1200 * Math.pow(1.5, attempt))) + Math.floor(Math.random() * 800);
+            session.reconnectTimers[idx] = setTimeout(function () {
+              if (!relayEntryCurrent()) return;
+              if (!r.healthy || r.rejectedKind20420 || r.requiresAuth) {
+                const standby = findStandbyRelay(r.isCore);
+                if (standby >= 0) openRelaySocket(standby);
+                return;
+              }
+              openRelaySocket(idx);
+            }, delay);
+          };
+
+          ws.onclose = scheduleReconnect;
+          ws.onerror = scheduleReconnect;
+        } catch (e) {
+          if (ws) {
+            try {
+              ws.onopen = null;
+              ws.onmessage = null;
+              ws.onclose = null;
+              ws.onerror = null;
+              ws.close();
+            } catch (e2) {}
+          }
+          if (roomIdentityCurrent(roomOwner) &&
+              session.relayPool === capturedPool &&
+              session.relayPool[idx] === r) {
+            r.healthy = false;
+            r.socket = null;
+            const standby = findStandbyRelay(r.isCore);
+            if (standby >= 0) openRelaySocket(standby);
+          }
+        }
+      }
+
+      /* Immediate network & presence recovery when mobile tab returns from background */
+      function wakeNetworkAndPresence() {
+        if (!session.active || session.destroyed) return;
+
+        for (let i = 0; i < session.relayPool.length; i++) {
+          const r = session.relayPool[i];
+          if (!r.healthy || r.rejectedKind20420 || r.requiresAuth) continue;
+
+          if (r.socket && r.socket.readyState === WebSocket.OPEN) {
+            try {
+              r.socket.send(JSON.stringify(["REQ", session.subId, { kinds: [20420], "#p": [session.channelHex] }]));
+            } catch (e) {}
+          } else if (!r.socket || r.socket.readyState === WebSocket.CLOSED || r.socket.readyState === WebSocket.CLOSING) {
+            if (session.reconnectTimers[i]) {
+              clearTimeout(session.reconnectTimers[i]);
+              session.reconnectTimers[i] = null;
+            }
+            r.connected = false;
+            r.socket = null;
+            if (r.isCore || countActiveRelays() < session.maxActiveRelays) {
+              openRelaySocket(i);
+            }
+          }
+        }
+
+        if (!session.lockedPeerPub) {
+          sendHelloPacket();
+        } else if (session.sendChainKey && session.handshakeAcked) {
+          broadcastPacket({ t: "PING", sid: session.sessionId }, true);
+        } else if (isHexString(session.lockedPeerHelloNonce, HANDSHAKE_NONCE_HEX_LEN)) {
+          sendHelloAck(session.lockedPeerSid, session.lockedPeerHelloNonce, true);
+        }
+      }
+
+      function connectNetwork() {
+        const roomOwner = captureRoomIdentity();
+        if (!roomIdentityCurrent(roomOwner)) return;
+        try {
+          if ("BroadcastChannel" in window) {
+            session.channel = new BroadcastChannel("offroom_" + roomOwner.channelHex);
+            session.channel.onmessage = function (e) {
+              enqueueIncomingEvent(e.data, roomOwner);
+            };
+          }
+        } catch (e) {}
+
+        session.sockets = new Array(RELAY_CANDIDATES.length);
+        session.reconnectTimers = new Array(RELAY_CANDIDATES.length);
+        session.reconnectAttempts = new Array(RELAY_CANDIDATES.length).fill(0);
+
+        for (let i = 0; i < CORE_RELAY_COUNT && i < RELAY_CANDIDATES.length; i++) {
+          openRelaySocket(i);
+        }
+
+        let opened = CORE_RELAY_COUNT;
+        for (let i = CORE_RELAY_COUNT; i < RELAY_CANDIDATES.length && opened < session.maxActiveRelays; i++) {
+          openRelaySocket(i);
+          opened++;
+        }
+
+        sendHelloPacket();
+        if (session.helloTimer !== null) clearInterval(session.helloTimer);
+        session.helloTimer = setInterval(function () {
+          if (!session.active || session.destroyed || session.lockedPeerPub) {
+            if (session.helloTimer !== null) clearInterval(session.helloTimer);
+            session.helloTimer = null;
+            return;
+          }
+          sendHelloPacket();
+        }, 1600);
+
+        if (session.pingTimer) clearInterval(session.pingTimer);
+        session.pingTimer = setInterval(function () {
+          if (!session.active || session.destroyed) return;
+          if (session.lockedPeerPub && session.sendChainKey && session.handshakeAcked) {
+            broadcastPacket({ t: "PING", sid: session.sessionId }, true);
+          }
+        }, 3500);
+
+        if (session.presenceTimer) clearInterval(session.presenceTimer);
+        session.presenceTimer = setInterval(function () {
+          if (!session.active || session.destroyed) return;
+          if (session.handshakeAcked && session.lastPeerSeen > 0) {
+            if (Date.now() - session.lastPeerSeen > 15000) {
+              setPeerState("offline");
+            }
+          }
+        }, 2000);
+      }
+
+      function buildRelayEvent(contentStr) {
+        const createdAt = Math.floor(Date.now() / 1000);
+        const kind = 20420;
+        const tags = [["p", session.channelHex]];
+        const serialized = JSON.stringify([0, session.relayPubHex, createdAt, kind, tags, contentStr]);
+        const idHash = sha256(encoder.encode(serialized));
+        const idHex = bytesToHex(idHash);
+        const sigHex = schnorrSign(idHash, session.relayPriv);
+        return {
+          id: idHex,
+          pubkey: session.relayPubHex,
+          created_at: createdAt,
+          kind,
+          tags,
+          content: contentStr,
+          sig: sigHex
+        };
+      }
+
+      function dispatchEventToTransports(ev, inheritedOwner, allowDestroying) {
+        if (!session.active || session.destroyed) return;
+        if (inheritedOwner && !roomIdentityCurrent(inheritedOwner, allowDestroying)) return;
+        rememberBoundedWithExpiry(session.seenEventIds, ev.id);
+
+        if (session.channel) {
+          try { session.channel.postMessage(ev); } catch (e) {}
+        }
+
+        const frame = JSON.stringify(["EVENT", ev]);
+        for (let i = 0; i < session.relayPool.length; i++) {
+          const r = session.relayPool[i];
+          const ws = r.socket;
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            try { ws.send(frame); } catch (e) {}
+          }
+        }
+      }
+
+      async function performBroadcast(payloadObj, useSharedKey, inheritedOwner, allowDestroying) {
+        const roomOwner = inheritedOwner || captureRoomIdentity();
+        if (!roomIdentityCurrent(roomOwner, allowDestroying)) return;
+        try {
+          let encryptedContent;
+          if (useSharedKey) {
+            if (!session.sendChainKey || !session.handshakeAcked) return;
+            encryptedContent = await encryptRatchetPacket(payloadObj, roomOwner, allowDestroying);
+            if (!roomIdentityCurrent(roomOwner, allowDestroying)) return;
+          } else {
+            let derivedBootstrap = null;
+            if (!session.bootstrapKey && session.roomSecret) {
+              derivedBootstrap = await deriveBootstrapKey(session.roomSecret);
+              if (!roomIdentityCurrent(roomOwner, allowDestroying)) {
+                zeroizeBuffer(derivedBootstrap);
+                return;
+              }
+              session.bootstrapKey = derivedBootstrap;
+              derivedBootstrap = null;
+            }
+            if (!session.bootstrapKey) return;
+            encryptedContent = await encryptBootstrapPacket(
+              payloadObj,
+              session.bootstrapKey,
+              roomOwner,
+              allowDestroying
+            );
+            if (!roomIdentityCurrent(roomOwner, allowDestroying)) return;
+          }
+          if (!roomIdentityCurrent(roomOwner, allowDestroying)) return;
+          const ev = buildRelayEvent(encryptedContent);
+          if (!roomIdentityCurrent(roomOwner, allowDestroying)) return;
+          dispatchEventToTransports(ev, roomOwner, allowDestroying);
+        } catch (e) {}
+      }
+
+      /* One serialized sender queue: two simultaneous UI actions can never
+         consume the same ratchet sequence or chain key. A queued task keeps
+         the room identity captured at call time, so a task that outlives its
+         room can never encrypt or dispatch into a replacement room. */
+      function broadcastPacket(payloadObj, useSharedKey, allowDestroying) {
+        const roomOwner = captureRoomIdentity();
+        const task = session.sendQueue.then(function () {
+          if (!roomIdentityCurrent(roomOwner, allowDestroying)) return;
+          return performBroadcast(payloadObj, useSharedKey, roomOwner, allowDestroying);
+        });
+        session.sendQueue = task.catch(function () {});
+        return task;
+      }
+
+      function sendHelloPacket() {
+        if (!session.active || session.destroyed || session.lockedPeerPub) return;
+        if (!isHexString(session.pendingHelloNonce, HANDSHAKE_NONCE_HEX_LEN)) {
+          session.pendingHelloNonce = bytesToHex(randomBytes(16));
+        }
+        return broadcastPacket(
+          {
+            t: "HELLO",
+            sid: session.sessionId,
+            pub: session.ecdhPubHex,
+            nonce: session.pendingHelloNonce,
+            relayPub: session.relayPubHex
+          },
+          false
+        );
+      }
+
+      function sendPresencePacket() {
+        if (!session.active || session.destroyed) return;
+        if (!session.lockedPeerPub) {
+          sendHelloPacket();
+        } else if (session.sendChainKey && session.handshakeAcked) {
+          broadcastPacket({ t: "PING", sid: session.sessionId }, true);
+        } else if (isHexString(session.lockedPeerHelloNonce, HANDSHAKE_NONCE_HEX_LEN)) {
+          sendHelloAck(session.lockedPeerSid, session.lockedPeerHelloNonce, true);
+        }
+      }
+
+      function sendHelloAck(targetSid, echoNonce, includeReply) {
+        if (!session.active || session.destroyed) return;
+        if (!isHexString(targetSid, SESSION_ID_HEX_LEN) ||
+            !isHexString(echoNonce, HANDSHAKE_NONCE_HEX_LEN) ||
+            targetSid === session.sessionId) return;
+        if (!allowRate("out_ack_target", targetSid, 6, 10000) ||
+            !allowRate("out_ack_global", "*", 12, 10000)) return;
+        const ackKey = targetSid + "|" + echoNonce;
+        const now = Date.now();
+        const last = session.sentAckNonces.get(ackKey);
+        if (last && now - last < 1200) return;
+        session.sentAckNonces.set(ackKey, now);
+        if (session.sentAckNonces.size > 512) {
+          const oldest = session.sentAckNonces.keys().next().value;
+          session.sentAckNonces.delete(oldest);
+        }
+        const payload = {
+          t: "HELLO_ACK",
+          sid: session.sessionId,
+          pub: session.ecdhPubHex,
+          nonce: echoNonce,
+          targetSid,
+          relayPub: session.relayPubHex
+        };
+        if (includeReply && isHexString(session.pendingHelloNonce, HANDSHAKE_NONCE_HEX_LEN)) {
+          payload.replyNonce = session.pendingHelloNonce;
+        }
+        broadcastPacket(payload, false);
+      }
+
+      function sendLockedPacket(targetSid) {
+        if (!session.active || session.destroyed) return;
+        if (!isHexString(targetSid, SESSION_ID_HEX_LEN) || targetSid === session.sessionId) return;
+        if (!allowRate("out_locked_target", targetSid, 1, 2500) ||
+            !allowRate("out_locked_global", "*", 5, 5000)) return;
+        broadcastPacket({ t: "LOCKED", sid: session.sessionId, targetSid }, false);
+      }
+
+      async function establishSession(peerSid, peerPubHex, peerRelayPubHex) {
+        if (!session.active || session.destroyed || session.destroying ||
+            !session.roomSecret || !session.ecdhKeyPair) return false;
+        if (!isHexString(peerSid, SESSION_ID_HEX_LEN) ||
+            !isHexString(peerPubHex, ECDH_PUB_HEX_LEN) ||
+            !isHexString(peerRelayPubHex, RELAY_PUB_HEX_LEN) ||
+            peerSid === session.sessionId) return false;
+
+        if (session.lockedPeerSid) {
+          return session.lockedPeerSid === peerSid &&
+                 session.lockedPeerPub === peerPubHex &&
+                 session.lockedPeerRelayPub === peerRelayPubHex;
+        }
+        if (session.handshakeClaimedSid && session.handshakeClaimedSid !== peerSid) return false;
+
+        /* Capture the generation and identity before the first await. Every
+           continuation below must prove it still belongs to this exact live
+           room before touching keys, peer lock, or session state. */
+        const identity = captureRoomIdentity();
+        const localEcdhKeyPair = session.ecdhKeyPair;
+        const stillCurrent = function () {
+          return roomIdentityCurrent(identity) &&
+                 session.ecdhKeyPair === localEcdhKeyPair &&
+                 session.handshakeClaimedSid === peerSid;
+        };
+
+        session.handshakeClaimedSid = peerSid;
+
+        let peerEcPubRaw = null;
+        let sharedBits = null;
+        let keys = null;
+        try {
+          peerEcPubRaw = hexToBytes(peerPubHex);
+          if (!validateP256PublicRaw(peerEcPubRaw)) return false;
+          const peerEcKey = await importP256PublicKey(peerEcPubRaw);
+          if (!stillCurrent()) return false;
+          sharedBits = await ecdhP256SharedBits(localEcdhKeyPair.privateKey, peerEcKey);
+          if (!stillCurrent()) return false;
+          keys = await deriveRootAndChainKeys(
+            identity.roomSecret,
+            sharedBits,
+            peerPubHex,
+            identity.ecdhPubHex,
+            stillCurrent
+          );
+          sharedBits = null;
+          /* Commit barrier: no await may occur between this proof and the
+             key/lock writes below. */
+          if (!stillCurrent()) return false;
+          zeroizeBuffer(session.sendChainKey);
+          zeroizeBuffer(session.receiveChainKey);
+          session.sendChainKey = keys.sendChainKey;
+          session.receiveChainKey = keys.receiveChainKey;
+          keys = null;
+          session.sendSeq = 0;
+          session.receiveSeq = 1;
+          clearSkippedKeys();
+          session.bootstrapDone = true;
+          session.peerEcPubKey = peerEcKey;
+          session.peerEcPubHex = peerPubHex;
+          session.lockedPeerPub = peerPubHex;
+          session.lockedPeerSid = peerSid;
+          session.lockedPeerRelayPub = peerRelayPubHex;
+          session.lockedPeerHelloNonce = session.deferredPeerSid === peerSid
+            ? session.deferredPeerHelloNonce : "";
+          session.handshakeAcked = false;
+          session.ecdhKeyPair = null;
+          if (session.helloTimer !== null) {
+            clearInterval(session.helloTimer);
+            session.helloTimer = null;
+          }
+          return true;
+        } catch (e) {
+          return false;
+        } finally {
+          zeroizeBuffer(peerEcPubRaw);
+          zeroizeBuffer(sharedBits);
+          if (keys) {
+            zeroizeBuffer(keys.sendChainKey);
+            zeroizeBuffer(keys.receiveChainKey);
+            keys = null;
+          }
+          /* Only clear our own claim; a wipe or newer room may have already
+             installed a different generation/claim. */
+          if (stillCurrent()) session.handshakeClaimedSid = "";
+        }
+      }
+
+      const PACKET_FIELDS = {
+        HELLO: ["t", "sid", "pub", "nonce", "relayPub"],
+        HELLO_ACK: ["t", "sid", "pub", "nonce", "targetSid", "relayPub"],
+        LOCKED: ["t", "sid", "targetSid"],
+        PING: ["t", "sid"],
+        TYPING: ["t", "sid"],
+        MSG: ["t", "sid", "text", "ts"],
+        BURN: ["t", "sid"]
+      };
+
+      function validatePacketData(data) {
+        if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+        const type = data.t;
+        if (typeof type !== "string" || !Object.prototype.hasOwnProperty.call(PACKET_FIELDS, type)) return false;
+        const allowed = PACKET_FIELDS[type];
+        const keys = Object.keys(data);
+        const hasOptionalReply = type === "HELLO_ACK" && Object.prototype.hasOwnProperty.call(data, "replyNonce");
+        if (keys.length !== allowed.length + (hasOptionalReply ? 1 : 0)) return false;
+        for (let i = 0; i < keys.length; i++) {
+          if (allowed.indexOf(keys[i]) < 0 && !(hasOptionalReply && keys[i] === "replyNonce")) return false;
+        }
+        if (!isHexString(data.sid, SESSION_ID_HEX_LEN) || data.sid === session.sessionId) return false;
+
+        if (type === "HELLO" || type === "HELLO_ACK") {
+          if (!isHexString(data.pub, ECDH_PUB_HEX_LEN)) return false;
+          if (!isHexString(data.nonce, HANDSHAKE_NONCE_HEX_LEN)) return false;
+          if (!isHexString(data.relayPub, RELAY_PUB_HEX_LEN)) return false;
+          if (type === "HELLO_ACK") {
+            if (!isHexString(data.targetSid, SESSION_ID_HEX_LEN)) return false;
+            if (hasOptionalReply && !isHexString(data.replyNonce, HANDSHAKE_NONCE_HEX_LEN)) return false;
+          }
+        } else if (type === "LOCKED") {
+          if (!isHexString(data.targetSid, SESSION_ID_HEX_LEN)) return false;
+        } else if (type === "MSG") {
+          if (typeof data.text !== "string" || data.text.length < 1 || data.text.length > MAX_MESSAGE_BYTES) return false;
+          if (encoder.encode(data.text).length > MAX_MESSAGE_BYTES) return false;
+          if (!Number.isSafeInteger(data.ts) || Math.abs(Date.now() - data.ts) > MAX_MESSAGE_SKEW_MS) return false;
+        }
+        return true;
+      }
+
+      function verifyRelayEvent(ev) {
+        if (!ev || typeof ev !== "object" || Array.isArray(ev)) return false;
+        if (!isHexString(ev.id, 64) || !isHexString(ev.pubkey, RELAY_PUB_HEX_LEN) ||
+            !isHexString(ev.sig, 128)) return false;
+        if (ev.kind !== 20420) return false;
+        if (!Number.isInteger(ev.created_at) || ev.created_at <= 0) return false;
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (Math.abs(nowSec - ev.created_at) > MAX_EVENT_SKEW_SECONDS) return false;
+        if (typeof ev.content !== "string" ||
+            (ev.content.length !== 2770 && ev.content.length !== 2780)) return false;
+        if (!Array.isArray(ev.tags) || ev.tags.length !== 1) return false;
+        const tag = ev.tags[0];
+        if (!Array.isArray(tag) || tag.length !== 2 || tag[0] !== "p" || tag[1] !== session.channelHex) return false;
+
+        const serialized = JSON.stringify([0, ev.pubkey, ev.created_at, ev.kind, ev.tags, ev.content]);
+        const idHash = sha256(encoder.encode(serialized));
+        const expectedId = bytesToHex(idHash);
+        if (expectedId !== ev.id) {
+          zeroizeBuffer(idHash);
+          return false;
+        }
+        const ok = schnorrVerify(ev.sig, idHash, ev.pubkey);
+        zeroizeBuffer(idHash);
+        return ok;
+      }
+
+      function enqueueIncomingEvent(ev, inheritedOwner) {
+        if (!session.active || session.destroyed) return;
+        const roomOwner = inheritedOwner || captureRoomIdentity();
+        if (!roomIdentityCurrent(roomOwner)) return;
+        if (session.incomingBacklog >= MAX_INCOMING_BACKLOG) return;
+        const receiveQueue = session.receiveQueue;
+        session.incomingBacklog++;
+        session.receiveQueue = receiveQueue.then(function () {
+          if (!roomIdentityCurrent(roomOwner)) return;
+          return handleIncomingEvent(ev, roomOwner);
+        }).catch(function () {}).finally(function () {
+          /* A queued event from a wiped room must not decrement the backlog
+             of the replacement room. */
+          if (roomIdentityCurrent(roomOwner)) {
+            session.incomingBacklog = Math.max(0, session.incomingBacklog - 1);
+          }
+        });
+      }
+
+      async function flushOutboxQueue() {
+        const roomOwner = captureRoomIdentity();
+        if (!roomIdentityCurrent(roomOwner)) return;
+        if (!session.handshakeAcked || session.peerState !== "connected" || !session.sendChainKey) return;
+        while (roomIdentityCurrent(roomOwner) && session.outboxQueue.length > 0) {
+          const item = session.outboxQueue.shift();
+          await broadcastPacket({ t: "MSG", sid: session.sessionId, text: item.text, ts: Date.now() }, true);
+          if (!roomIdentityCurrent(roomOwner)) return;
+        }
+      }
+
+      async function handleHello(data, eventPubHex, inheritedOwner) {
+        if (inheritedOwner && !roomIdentityCurrent(inheritedOwner)) return;
+        if (data.relayPub !== eventPubHex) return;
+        if (!allowRate("in_hello_peer", data.sid, 6, 10000) ||
+            !allowRate("in_hello_global", "*", 20, 10000)) return;
+
+        if (session.lockedPeerSid) {
+          if (data.sid === session.lockedPeerSid &&
+              data.pub === session.lockedPeerPub &&
+              data.relayPub === session.lockedPeerRelayPub) {
+            session.lockedPeerHelloNonce = data.nonce;
+            session.lastPeerSeen = Date.now();
+            if (session.handshakeAcked) setPeerState("connected");
+            sendHelloAck(data.sid, data.nonce, !session.handshakeAcked);
+          } else {
+            sendLockedPacket(data.sid);
+          }
+          return;
+        }
+
+        /* A bare HELLO never locks a peer. We only record the candidate and
+           answer with an ACK; locking happens after verified HELLO_ACK. */
+        session.deferredPeerSid = data.sid;
+        session.deferredPeerHelloNonce = data.nonce;
+        sendHelloAck(data.sid, data.nonce, true);
+      }
+
+      async function handleHelloAck(data, eventPubHex, inheritedOwner) {
+        const roomOwner = inheritedOwner || captureRoomIdentity();
+        if (!roomIdentityCurrent(roomOwner)) return;
+        if (data.relayPub !== eventPubHex) return;
+        if (data.targetSid !== session.sessionId) return;
+        if (data.nonce !== session.pendingHelloNonce) return;
+        if (!allowRate("in_ack_peer", data.sid, 6, 10000) ||
+            !allowRate("in_ack_global", "*", 12, 10000)) return;
+
+        if (session.lockedPeerSid &&
+            (data.sid !== session.lockedPeerSid ||
+             data.pub !== session.lockedPeerPub ||
+             data.relayPub !== session.lockedPeerRelayPub)) {
+          sendLockedPacket(data.sid);
+          return;
+        }
+        if (!session.lockedPeerSid) {
+          const established = await establishSession(data.sid, data.pub, data.relayPub);
+          if (!established || !roomIdentityCurrent(roomOwner)) return;
+        }
+        if (!roomIdentityCurrent(roomOwner)) return;
+        if (session.lockedPeerSid !== data.sid ||
+            session.lockedPeerPub !== data.pub ||
+            session.lockedPeerRelayPub !== data.relayPub) return;
+
+        session.handshakeAcked = true;
+        session.lastPeerSeen = Date.now();
+        setPeerState("connected");
+        if (session.helloTimer !== null) {
+          clearInterval(session.helloTimer);
+          session.helloTimer = null;
+        }
+        if (isHexString(data.replyNonce, HANDSHAKE_NONCE_HEX_LEN) &&
+            data.replyNonce !== data.nonce) {
+          sendHelloAck(data.sid, data.replyNonce, false);
+        }
+        await flushOutboxQueue();
+        if (!roomIdentityCurrent(roomOwner)) return;
+      }
+
+      async function handleIncomingEvent(ev, inheritedOwner) {
+        const roomOwner = inheritedOwner || captureRoomIdentity();
+        if (!roomIdentityCurrent(roomOwner)) return;
+        if (!ev || typeof ev !== "object" || Array.isArray(ev)) return;
+        if (!isHexString(ev.id, 64)) return;
+        if (session.seenEventIds.has(ev.id)) return;
+        if (!verifyRelayEvent(ev)) return;
+        if (!rememberBoundedWithExpiry(session.seenEventIds, ev.id)) return;
+        if (!allowRate("in_event_peer", ev.pubkey, 60, 10000)) return;
+
+        try {
+          if (!session.bootstrapKey && session.roomSecret) {
+            const derivedBootstrap = await deriveBootstrapKey(session.roomSecret);
+            if (!roomIdentityCurrent(roomOwner)) {
+              zeroizeBuffer(derivedBootstrap);
+              return;
+            }
+            session.bootstrapKey = derivedBootstrap;
+          }
+          if (!roomIdentityCurrent(roomOwner)) return;
+          const unpacked = await decryptPacket(ev.content, session.bootstrapKey, ev.pubkey);
+          if (!roomIdentityCurrent(roomOwner)) return;
+          if (!unpacked) return;
+          if (!allowRate("in_event_global", "*", 200, 10000)) return;
+          const data = unpacked.data;
+          if (!validatePacketData(data)) return;
+
+          if (unpacked.mode === 0x00) {
+            if (data.t === "LOCKED") {
+              if (data.targetSid === session.sessionId && !session.lockedPeerSid) {
+                if (allowRate("in_locked", ev.pubkey, 2, 10000)) destroyRoom("locked", true);
+              }
+              return;
+            }
+            if (data.t === "HELLO") {
+              await handleHello(data, ev.pubkey, roomOwner);
+              if (!roomIdentityCurrent(roomOwner)) return;
+            } else if (data.t === "HELLO_ACK") {
+              await handleHelloAck(data, ev.pubkey, roomOwner);
+              if (!roomIdentityCurrent(roomOwner)) return;
+            }
+            return;
+          }
+
+          /* Ratchet-mode dispatch mutates peer/presence/DOM/outbox state and
+             must only run for the exact room that decrypted the packet. */
+          if (!roomIdentityCurrent(roomOwner)) return;
+          if (!session.lockedPeerSid ||
+              !session.lockedPeerRelayPub ||
+              data.sid !== session.lockedPeerSid ||
+              ev.pubkey !== session.lockedPeerRelayPub) return;
+
+          if (data.t === "PING") {
+            if (!allowRate("in_ping", data.sid, 12, 10000)) return;
+            session.lastPeerSeen = Date.now();
+            if (session.handshakeAcked) {
+              setPeerState("connected");
+              await flushOutboxQueue();
+              if (!roomIdentityCurrent(roomOwner)) return;
+            }
+          } else if (data.t === "TYPING") {
+            if (!allowRate("in_typing", data.sid, 5, 5000)) return;
+            session.lastPeerSeen = Date.now();
+            if (session.handshakeAcked) {
+              setPeerState("connected");
+              showTypingIndicator();
+            }
+          } else if (data.t === "MSG") {
+            if (!allowRate("in_msg", data.sid, 30, 10000)) return;
+            if (!session.handshakeAcked) return;
+            session.lastPeerSeen = Date.now();
+            setPeerState("connected");
+            hideTypingIndicator();
+            const cleanText = data.text.replace(/\0/g, "");
+            if (cleanText.length > 0) appendMessage(cleanText, "in", data.ts);
+          } else if (data.t === "BURN") {
+            destroyRoom("peer", true);
+          }
+        } catch (e) {}
+      }
+
+      /* ======================================================================
+         5. UI CONTROLLERS, MOBILE VIEWPORT SYNC & INSTANT TRANSITIONS
+         ====================================================================== */
+      const homeView = document.getElementById("home-view");
+      const chatView = document.getElementById("chat-view");
+      const createBtn = document.getElementById("create-btn");
+      const statusPill = document.getElementById("status-pill");
+      const statusText = document.getElementById("status-text");
+      const copyLinkBtn = document.getElementById("copy-link-btn");
+      const destroyBtn = document.getElementById("destroy-btn");
+      const chatScrollArea = document.getElementById("chat-scroll-area");
+      const messagesContainer = document.getElementById("messages");
+      const msgInput = document.getElementById("msg-input");
+      const sendBtn = document.getElementById("send-btn");
+      const openSourceBtn = document.getElementById("open-source-btn");
+      const sourceModal = document.getElementById("source-modal");
+      const sourceCodeViewer = document.getElementById("source-code-viewer");
+      const copySourceBtn = document.getElementById("copy-source-btn");
+      const closeSourceBtn = document.getElementById("close-source-btn");
+      const closeSourceX = document.getElementById("close-source-x");
+      const toastEl = document.getElementById("toast");
+      const PRISTINE_DOCUMENT_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+      let toastTimer = null;
+      let destroyConfirmTimer = null;
+
+      function showToast(text) {
+        if (!toastEl) return;
+        toastEl.textContent = text;
+        toastEl.classList.add("visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("visible");
+        }, 2200);
+      }
+
+      function copyToClipboard(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {
+              fallbackCopy(text);
+            });
+            return;
+          }
+        } catch (e) {}
+        fallbackCopy(text);
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (e) {}
+      }
+
+      function syncChatViewport() {
+        if (!session.active) return;
+        try {
+          if (window.visualViewport) {
+            chatView.style.top = window.visualViewport.offsetTop + "px";
+            chatView.style.height = window.visualViewport.height + "px";
+          } else {
+            chatView.style.top = "0px";
+            chatView.style.height = window.innerHeight + "px";
+          }
+          scrollToBottom();
+        } catch (e) {}
+      }
+
+      function scrollToBottom() {
+        try {
+          chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+        } catch (e) {}
+      }
+
+      function setPeerState(state) {
+        if (session.peerState === state) return;
+        session.peerState = state;
+        statusPill.classList.remove("waiting", "connected", "offline");
+        if (state === "connected") {
+          statusPill.classList.add("connected");
+          statusText.textContent = "Connected • E2EE";
+        } else if (state === "offline") {
+          statusPill.classList.add("offline");
+          statusText.textContent = "Peer offline";
+        } else {
+          statusPill.classList.add("waiting");
+          statusText.textContent = "Waiting";
+        }
+      }
+
+      function formatDeviceTime(ts) {
+        try {
+          if (!Number.isFinite(ts)) return "";
+          const d = new Date(ts);
+          if (!Number.isFinite(d.getTime())) return "";
+          return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function appendMessage(text, direction, ts) {
+        const typingEl = document.getElementById("typing-indicator-card");
+
+        const card = document.createElement("div");
+        card.className = "msg-card " + direction;
+
+        const header = document.createElement("div");
+        header.className = "msg-card-header";
+
+        const author = document.createElement("span");
+        author.className = "msg-author";
+        author.textContent = direction === "out" ? "You" : "Peer";
+
+        const time = document.createElement("span");
+        time.className = "msg-time";
+        time.textContent = formatDeviceTime(ts);
+
+        header.appendChild(author);
+        header.appendChild(time);
+
+        const body = document.createElement("div");
+        body.className = "msg-body";
+
+        const bodyText = document.createElement("p");
+        bodyText.className = "msg-text";
+        bodyText.dir = "auto";
+        bodyText.textContent = text;
+        body.appendChild(bodyText);
+
+        card.appendChild(header);
+        card.appendChild(body);
+
+        if (typingEl && typingEl.parentNode === messagesContainer) {
+          messagesContainer.insertBefore(card, typingEl);
+        } else {
+          messagesContainer.appendChild(card);
+        }
+        scrollToBottom();
+      }
+
+      function showTypingIndicator() {
+        let card = document.getElementById("typing-indicator-card");
+        if (!card) {
+          card = document.createElement("div");
+          card.id = "typing-indicator-card";
+          card.className = "msg-card in";
+
+          const header = document.createElement("div");
+          header.className = "msg-card-header";
+          const author = document.createElement("span");
+          author.className = "msg-author";
+          author.textContent = "Peer";
+          header.appendChild(author);
+
+          const body = document.createElement("div");
+          body.className = "msg-body";
+          const dots = document.createElement("span");
+          dots.className = "typing-dots";
+          dots.setAttribute("aria-label", "Peer is typing");
+          for (let i = 0; i < 3; i++) dots.appendChild(document.createElement("span"));
+          body.appendChild(dots);
+
+          card.appendChild(header);
+          card.appendChild(body);
+          messagesContainer.appendChild(card);
+        }
+        scrollToBottom();
+
+        if (session.peerTypingTimer) clearTimeout(session.peerTypingTimer);
+        session.peerTypingTimer = setTimeout(hideTypingIndicator, 3500);
+      }
+
+      function hideTypingIndicator() {
+        const card = document.getElementById("typing-indicator-card");
+        if (card && card.parentNode) card.parentNode.removeChild(card);
+      }
+
+      function clearMessageDom() {
+        while (messagesContainer.firstChild) {
+          messagesContainer.removeChild(messagesContainer.firstChild);
+        }
+      }
+
+      function getInviteUrl() {
+        if (!session.roomSecret) return "#";
+        const token = b64UrlEncode(session.roomSecret);
+        try {
+          if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+            return window.location.origin + window.location.pathname + "#" + token;
+          }
+        } catch (e) {}
+        return "#" + token;
+      }
+
+      function extractToken(rawInput) {
+        const trimmed = (rawInput || "").trim();
+        if (!trimmed) return "";
+        const hashIdx = trimmed.indexOf("#");
+        if (hashIdx !== -1) {
+          return trimmed.slice(hashIdx + 1).trim();
+        }
+        return trimmed;
+      }
+
+      async function enterRoom(tokenOrSecret, isCreator) {
+        if (session.entering || session.active) return false;
+        const initEpoch = invalidateRoomInit();
+        session.entering = true;
+        session.roomInitOwner = initEpoch;
+        let seedBytes = null;
+        let ecdhKeyPair = null;
+        let ecdhPubRaw = null;
+        let roomSecret = null;
+        let relaySeed = null;
+        let relayPriv = null;
+        let bootstrapKey = null;
+        let committed = false;
+
+        const initCancelled = function () {
+          return initEpoch !== session.roomInitEpoch;
+        };
+        const discardInitMaterial = function () {
+          if (seedBytes) zeroizeBuffer(seedBytes);
+          seedBytes = null;
+          zeroizeBuffer(ecdhPubRaw);
+          ecdhPubRaw = null;
+          zeroizeBuffer(roomSecret);
+          roomSecret = null;
+          zeroizeBuffer(relaySeed);
+          relaySeed = null;
+          zeroizeBuffer(relayPriv);
+          relayPriv = null;
+          /* CryptoKey handles cannot be zeroized; drop the references. */
+          ecdhKeyPair = null;
+          bootstrapKey = null;
+        };
+
+        try {
+          if (tokenOrSecret instanceof Uint8Array) {
+            seedBytes = tokenOrSecret;
+          } else {
+            const token = String(tokenOrSecret || "");
+            if (token.length < 22 || token.length > 86) return false;
+            seedBytes = b64UrlDecode(token);
+          }
+          if (seedBytes.length < 16 || seedBytes.length > 64) return false;
+          let nonZero = 0;
+          for (let i = 0; i < seedBytes.length; i++) nonZero |= seedBytes[i];
+          if (nonZero === 0) return false;
+
+          ecdhKeyPair = await generateP256Keypair();
+          if (initCancelled()) return false;
+          ecdhPubRaw = await exportP256PublicRaw(ecdhKeyPair.publicKey);
+          if (initCancelled()) return false;
+          const ecdhPubHex = bytesToHex(ecdhPubRaw);
+          if (!validateP256PublicRaw(ecdhPubRaw)) return false;
+
+          roomSecret = new Uint8Array(seedBytes);
+          zeroizeBuffer(seedBytes);
+          seedBytes = null;
+          const channelHex = bytesToHex(
+            hkdfSha256(roomSecret, encoder.encode("offroom-salt-v1"), encoder.encode("offroom-channel-v1"), 32)
+          );
+          const sessionId = bytesToHex(randomBytes(8));
+          relaySeed = randomBytes(32);
+          let d = modN(bytesToBigInt(relaySeed));
+          if (d === 0n) d = 1n;
+          relayPriv = bigIntToBytes32(d);
+          const relayPub = pointMul(d, { x: GX, y: GY });
+          if (!relayPub) return false;
+          const relayPubHex = bytesToHex(bigIntToBytes32(relayPub.x));
+          zeroizeBuffer(relaySeed);
+          relaySeed = null;
+          bootstrapKey = await deriveBootstrapKey(roomSecret);
+          if (initCancelled() || session.active) return false;
+
+          /* Qualified commit point: only a current, non-cancelled init may
+             touch live room state or open relay sockets. */
+          session.active = true;
+          session.destroyed = false;
+          session.destroying = false;
+          session.sessionId = sessionId;
+          session.roomSecret = roomSecret;
+          roomSecret = null;
+          session.channelHex = channelHex;
+          session.ecdhKeyPair = ecdhKeyPair;
+          ecdhKeyPair = null;
+          session.ecdhPubRaw = ecdhPubRaw;
+          ecdhPubRaw = null;
+          session.ecdhPubHex = ecdhPubHex;
+          session.relayPriv = relayPriv;
+          relayPriv = null;
+          session.relayPubHex = relayPubHex;
+          session.bootstrapKey = bootstrapKey;
+          bootstrapKey = null;
+          session.subId = "or_" + bytesToHex(randomBytes(6));
+          session.seenEventIds = new Map();
+          session.seenNonces = new Map();
+          session.inflightNonces = new Set();
+          session.outboxQueue = [];
+          session.peerState = "waiting";
+          session.lockedPeerPub = "";
+          session.lockedPeerSid = "";
+          session.lockedPeerRelayPub = "";
+          session.lockedPeerHelloNonce = "";
+          session.deferredPeerSid = "";
+          session.deferredPeerHelloNonce = "";
+          session.peerEcPubHex = "";
+          session.handshakeAcked = false;
+          session.handshakeClaimedSid = "";
+          session.pendingHelloNonce = bytesToHex(randomBytes(16));
+          session.pendingHelloSid = "";
+          session.sentAckNonces = new Map();
+          session.controlRates = new Map();
+          session.receiveQueue = Promise.resolve();
+          session.incomingBacklog = 0;
+          session.sendQueue = Promise.resolve();
+          session.lastPeerSeen = 0;
+          session.lastTypingSent = 0;
+          session.postConnectHellos = 0;
+          session.sendChainKey = null;
+          session.receiveChainKey = null;
+          session.sendSeq = 0;
+          session.receiveSeq = 1;
+          clearSkippedKeys();
+          session.bootstrapDone = false;
+          session.peerEcPubKey = null;
+          session.connectedRelayCount = 0;
+
+          clearMessageDom();
+          if (sourceCodeViewer) sourceCodeViewer.textContent = "";
+          statusPill.classList.remove("connected", "offline");
+          statusPill.classList.add("waiting");
+          statusText.textContent = "Waiting";
+
+          document.body.classList.remove("mode-home");
+          document.body.classList.add("mode-chat");
+          homeView.classList.add("hidden");
+          chatView.classList.remove("hidden");
+          chatView.setAttribute("aria-hidden", "false");
+          syncChatViewport();
+
+          if (isCreator) {
+            const url = getInviteUrl();
+            copyToClipboard(url);
+            showToast("Copied!");
+          }
+
+          initRelayPool();
+          connectNetwork();
+          committed = true;
+          return true;
+        } catch (e) {
+          if (!initCancelled() && session.active) performWipe("pagehide", false);
+          return false;
+        } finally {
+          if (!committed) discardInitMaterial();
+          if (session.roomInitOwner === initEpoch) {
+            session.entering = false;
+            session.roomInitOwner = 0;
+          }
+          wipeUrlFragment();
+        }
+      }
+
+      function performWipe(reason, deferClose) {
+        invalidateRoomInit();
+        if (session.destroyed && !session.active && !session.roomSecret) {
+          wipeUrlFragment();
+          return;
+        }
+        session.destroyed = true;
+        session.active = false;
+        session.destroying = false;
+        session.entering = false;
+
+        if (session.helloTimer !== null) {
+          clearInterval(session.helloTimer);
+          session.helloTimer = null;
+        }
+        if (session.pingTimer !== null) {
+          clearInterval(session.pingTimer);
+          session.pingTimer = null;
+        }
+        if (session.presenceTimer !== null) {
+          clearInterval(session.presenceTimer);
+          session.presenceTimer = null;
+        }
+        if (session.peerTypingTimer !== null) {
+          clearTimeout(session.peerTypingTimer);
+          session.peerTypingTimer = null;
+        }
+        if (destroyConfirmTimer) {
+          clearTimeout(destroyConfirmTimer);
+          destroyConfirmTimer = null;
+        }
+        destroyBtn.textContent = "Destroy";
+
+        for (let i = 0; i < session.reconnectTimers.length; i++) {
+          if (session.reconnectTimers[i]) clearTimeout(session.reconnectTimers[i]);
+        }
+        session.reconnectTimers = [];
+
+        const closingSockets = [];
+        for (let i = 0; i < session.relayPool.length; i++) {
+          if (session.relayPool[i].socket) closingSockets.push(session.relayPool[i].socket);
+          session.relayPool[i].socket = null;
+          session.relayPool[i].connected = false;
+        }
+        const closingChannel = session.channel;
+        session.sockets = [];
+        session.channel = null;
+
+        const closeTransports = function () {
+          for (let i = 0; i < closingSockets.length; i++) {
+            try {
+              const ws = closingSockets[i];
+              ws.onopen = null;
+              ws.onmessage = null;
+              ws.onclose = null;
+              ws.onerror = null;
+              ws.close();
+            } catch (e) {}
+          }
+          if (closingChannel) {
+            try { closingChannel.close(); } catch (e) {}
+          }
+        };
+        if (deferClose) {
+          setTimeout(closeTransports, 50);
+        } else {
+          closeTransports();
+        }
+
+        zeroizeBuffer(session.roomSecret);
+        session.roomSecret = null;
+        zeroizeBuffer(session.sendChainKey);
+        session.sendChainKey = null;
+        zeroizeBuffer(session.receiveChainKey);
+        session.receiveChainKey = null;
+        zeroizeBuffer(session.bootstrapKey);
+        session.bootstrapKey = null;
+        zeroizeBuffer(session.ecdhPubRaw);
+        session.ecdhPubRaw = null;
+        zeroizeBuffer(session.relayPriv);
+        session.relayPriv = null;
+        clearSkippedKeys();
+        session.ecdhKeyPair = null;
+        session.peerEcPubKey = null;
+
+        session.sessionId = "";
+        session.channelHex = "";
+        session.ecdhPubHex = "";
+        session.relayPubHex = "";
+        session.subId = "";
+        session.lockedPeerPub = "";
+        session.lockedPeerSid = "";
+        session.lockedPeerRelayPub = "";
+        session.lockedPeerHelloNonce = "";
+        session.deferredPeerSid = "";
+        session.deferredPeerHelloNonce = "";
+        session.peerEcPubHex = "";
+        session.handshakeAcked = false;
+        session.handshakeClaimedSid = "";
+        session.pendingHelloNonce = "";
+        session.pendingHelloSid = "";
+        session.lastPeerSeen = 0;
+        session.lastTypingSent = 0;
+        session.outboxQueue = [];
+        session.seenEventIds.clear();
+        session.seenNonces.clear();
+        session.inflightNonces.clear();
+        session.sentAckNonces.clear();
+        session.controlRates.clear();
+        session.receiveQueue = Promise.resolve();
+        session.sendQueue = Promise.resolve();
+        session.incomingBacklog = 0;
+        session.reconnectAttempts = [];
+        session.bootstrapDone = false;
+        session.connectedRelayCount = 0;
+        session.postConnectHellos = 0;
+
+        clearMessageDom();
+        hideTypingIndicator();
+        if (sourceCodeViewer) sourceCodeViewer.textContent = "";
+        msgInput.value = "";
+        msgInput.style.height = "36px";
+        sendBtn.disabled = true;
+
+        chatView.classList.add("hidden");
+        chatView.setAttribute("aria-hidden", "true");
+        chatView.style.top = "0px";
+        chatView.style.height = "100%";
+        document.body.classList.remove("mode-chat");
+        document.body.classList.add("mode-home");
+        homeView.classList.remove("hidden");
+        wipeUrlFragment();
+
+        if (reason === "peer") {
+          showToast("Room destroyed by peer");
+        } else if (reason === "locked") {
+          showToast("Room locked (2/2 peers)");
+        } else if (reason === "self") {
+          showToast("Room destroyed");
+        }
+      }
+
+      async function destroyRoom(reason, immediate) {
+        invalidateRoomInit();
+        if (session.destroyed) {
+          wipeUrlFragment();
+          return;
+        }
+        if (immediate) {
+          performWipe(reason, false);
+          return;
+        }
+        if (session.destroying) return;
+        session.destroying = true;
+
+        const shouldNotifyPeer = reason === "self" && session.active &&
+          session.handshakeAcked && !!session.sendChainKey;
+        if (shouldNotifyPeer) {
+          await broadcastPacket({ t: "BURN", sid: session.sessionId }, true, true);
+
+          const flushStart = Date.now();
+          await new Promise(function (resolve) {
+            function checkFlush() {
+              let allDone = true;
+              for (let i = 0; i < session.relayPool.length; i++) {
+                const ws = session.relayPool[i].socket;
+                if (ws && ws.readyState === WebSocket.OPEN && ws.bufferedAmount > 0) {
+                  allDone = false;
+                  break;
+                }
+              }
+              if (allDone || Date.now() - flushStart >= 800) {
+                resolve();
+              } else {
+                setTimeout(checkFlush, 50);
+              }
+            }
+            checkFlush();
+          });
+        }
+
+        if (session.destroyed) return;
+        session.destroyed = true;
+        session.destroying = false;
+        session.active = false;
+        performWipe(reason, shouldNotifyPeer);
+      }
+
+      /* ======================================================================
+         6. EVENT BINDINGS
+         ====================================================================== */
+      createBtn.addEventListener("click", async function () {
+        const seed = randomBytes(32);
+        await enterRoom(seed, true);
+        zeroizeBuffer(seed);
+      });
+
+      copyLinkBtn.addEventListener("click", function () {
+        const url = getInviteUrl();
+        copyToClipboard(url);
+        showToast("Copied!");
+      });
+
+      destroyBtn.addEventListener("click", function () {
+        if (destroyBtn.textContent === "Confirm?") {
+          if (destroyConfirmTimer) {
+            clearTimeout(destroyConfirmTimer);
+            destroyConfirmTimer = null;
+          }
+          destroyBtn.textContent = "Destroy";
+          destroyRoom("self");
+        } else {
+          destroyBtn.textContent = "Confirm?";
+          if (destroyConfirmTimer) clearTimeout(destroyConfirmTimer);
+          destroyConfirmTimer = setTimeout(function () {
+            destroyBtn.textContent = "Destroy";
+            destroyConfirmTimer = null;
+          }, 3000);
+        }
+      });
+
+      async function handleSendMessage() {
+        const text = msgInput.value.trim();
+        if (!text || !session.active || session.destroyed) return;
+
+        const byteLen = encoder.encode(text).length;
+        if (byteLen > MAX_MESSAGE_BYTES) {
+          showToast("Message too long (" + byteLen + " bytes, max " + MAX_MESSAGE_BYTES + ")");
+          return;
+        }
+
+        const ts = Date.now();
+        const packet = { t: "MSG", sid: session.sessionId, text, ts };
+        if (encoder.encode(JSON.stringify(packet)).length > PACKET_SIZE - 2) {
+          showToast("Message too large after encoding");
+          return;
+        }
+
+        appendMessage(text, "out", ts);
+        msgInput.value = "";
+        msgInput.style.height = "36px";
+        sendBtn.disabled = true;
+
+        if (session.handshakeAcked && session.peerState === "connected" && session.sendChainKey) {
+          await broadcastPacket(packet, true);
+        } else {
+          if (session.outboxQueue.length >= MAX_OUTBOX) {
+            session.outboxQueue.shift();
+            showToast("Outbox full — oldest message dropped");
+          }
+          session.outboxQueue.push({ text });
+          sendHelloPacket();
+        }
+        msgInput.focus();
+      }
+
+      sendBtn.addEventListener("click", handleSendMessage);
+
+      msgInput.addEventListener("input", function () {
+        msgInput.style.height = "36px";
+        msgInput.style.height = Math.min(msgInput.scrollHeight, 104) + "px";
+        sendBtn.disabled = msgInput.value.trim().length === 0;
+
+        const now = Date.now();
+        if (msgInput.value.trim().length > 0 && now - session.lastTypingSent > 1400) {
+          session.lastTypingSent = now;
+          if (session.handshakeAcked && session.peerState === "connected" && session.sendChainKey) {
+            broadcastPacket({ t: "TYPING", sid: session.sessionId }, true);
+          }
+        }
+      });
+
+      msgInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          handleSendMessage();
+        }
+      });
+
+      /* Verified Open Source Modal */
+      function openSourceModal() {
+        try {
+          sourceCodeViewer.textContent = PRISTINE_DOCUMENT_HTML;
+        } catch (e) {}
+        sourceModal.classList.remove("hidden");
+      }
+
+      function closeSourceModal() {
+        sourceModal.classList.add("hidden");
+      }
+
+      openSourceBtn.addEventListener("click", openSourceModal);
+      closeSourceBtn.addEventListener("click", closeSourceModal);
+      closeSourceX.addEventListener("click", closeSourceModal);
+
+      sourceModal.addEventListener("click", function (e) {
+        if (e.target === sourceModal) closeSourceModal();
+      });
+
+      copySourceBtn.addEventListener("click", function () {
+        copyToClipboard(sourceCodeViewer.textContent || "");
+        showToast("Copied!");
+      });
+
+      /* Mobile Viewport, Smart Tab-Return Wake & Lifecycle Cleanup */
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncChatViewport);
+        window.visualViewport.addEventListener("scroll", syncChatViewport);
+      }
+      window.addEventListener("resize", syncChatViewport);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          wakeNetworkAndPresence();
+        }
+      });
+      window.addEventListener("focus", wakeNetworkAndPresence);
+      window.addEventListener("pageshow", wakeNetworkAndPresence);
+      window.addEventListener("online", wakeNetworkAndPresence);
+      window.addEventListener("hashchange", function () {
+        try {
+          const fragment = window.location.hash;
+          if (!fragment) return;
+          if (fragment.length <= 10 || fragment.length > 100) {
+            wipeUrlFragment();
+            return;
+          }
+          const nextToken = extractToken(fragment);
+          if (!nextToken || session.entering) return;
+          if (session.active) destroyRoom("pagehide", true);
+          enterRoom(nextToken, false);
+        } catch (e) {
+          wipeUrlFragment();
+        }
+      });
+
+      window.addEventListener("pagehide", function () {
+        destroyRoom("pagehide", true);
+        wipeUrlFragment();
+      });
+      window.addEventListener("beforeunload", function () {
+        destroyRoom("pagehide", true);
+        wipeUrlFragment();
+      });
+
+      /* Initialize Icons & Auto-Join if URL contains #token */
+      initBrandIcons();
+      try {
+        const fragment = window.location.hash;
+        if (fragment && fragment.length > 10 && fragment.length <= 100) {
+          const autoToken = extractToken(fragment);
+          if (autoToken) enterRoom(autoToken, false);
+        } else if (fragment) {
+          wipeUrlFragment();
+        }
+      } catch (e) {
+        wipeUrlFragment();
+      }
+    })();
+  </script>
+</body>
+</html>
