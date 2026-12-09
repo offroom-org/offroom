@@ -2,7 +2,7 @@
   <img src="./offroom-logo.png" alt="offroom logo" width="96" />
 </p>
 
-<h1 align="center">[ offroom ] v1.0.0</h1>
+<h1 align="center">[ offroom ] v1.0.1</h1>
 
 <p align="center">
   <strong>Zero-trace, end-to-end encrypted chat rooms that live strictly in RAM.</strong><br/>
@@ -36,7 +36,7 @@ Every chat room is ephemeral: cryptographic keys and messages exist exclusively 
 `offroom` is shipped as a self-contained single HTML file (`index.html`) so anyone can inspect every line of cryptographic and network logic directly:
 
 1. **Inspect the Source:** Read `index.html` and review the cryptographic primitives and network handlers.
-2. **Verify Release Integrity:** Compare the `SHA-256` checksum of the live `index.html` served at [`offroom.org`](https://offroom.org) against the official [`v1.0.0` Release](https://github.com/offroom-org/offroom/releases) hash.
+2. **Verify Release Integrity:** Compare the `SHA-256` checksum of the live `index.html` served at [`offroom.org`](https://offroom.org) against the official [`v1.0.1` Release](https://github.com/offroom-org/offroom/releases) hash.
 3. **Self-Host Anywhere:** Download `index.html` and open it locally in any modern browser or deploy it to your own static host.
 
 ## Project Structure

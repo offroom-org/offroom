@@ -23,7 +23,7 @@
   <meta property="og:image" content="./offroom-logo.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="./offroom-logo.png" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jySzzAM9Nff77NnrC/wti7rhFWx/BXFQi9y2QIAeXQk='; style-src 'sha256-xnZHXanAOR8KeIDiavI5SdPaufj2Q59IlVlauBeCZ5U='; img-src 'self' data:; connect-src wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OokqtvVb+jwcz2p74GvjHjavkiCIUmDVSgDkPbUA8hU='; style-src 'sha256-+CLjNkj08FP50nn3t6tP0U6W2oWQLnQ/xIalrjr8zlc='; img-src 'self' data:; connect-src wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script';" />
   <link id="favicon-link" rel="icon" type="image/png" href="./offroom-logo.png">
   <title>[ offroom ]</title>
   <style>
@@ -141,13 +141,13 @@
     .zr-version {
       align-self: baseline;
       margin-left: 8px;
-      color: var(--zr-green-dark);
+      color: #065F46;
       font-family: var(--font-mono);
       font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.02em;
       line-height: 1.2;
-      opacity: 0.75;
+      opacity: 1;
       text-shadow: none;
       user-select: none;
     }
@@ -716,102 +716,6 @@
     }
 
     /* ==========================================================================
-       VERIFIED OPEN SOURCE MODAL (CLASSIC BOXED DIALOG)
-       ========================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 60;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 660px;
-      max-height: 85dvh;
-      background: var(--bg-white);
-      border: 1px solid var(--zr-yellow-border);
-      border-radius: 0;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .modal-header {
-      background: var(--zr-yellow);
-      border-bottom: 1px solid var(--zr-yellow-border);
-      color: var(--zr-green-dark);
-      padding: 7px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .modal-title {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--zr-green-dark);
-    }
-
-    .modal-close {
-      background: var(--zr-green);
-      border: 1px solid var(--zr-green-dark);
-      border-radius: 2px;
-      color: var(--bg-white);
-      font-family: var(--font-classic);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      cursor: pointer;
-    }
-
-    .modal-close:hover {
-      background: var(--zr-green-dark);
-    }
-
-    .modal-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 0;
-      flex: 1;
-    }
-
-    .source-viewer {
-      flex: 1;
-      min-height: 180px;
-      max-height: 54dvh;
-      overflow: auto;
-      background: var(--box-gray);
-      border: 1px solid var(--border-input);
-      border-radius: 2px;
-      padding: 10px;
-      margin: 0;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      line-height: 1.45;
-      color: var(--ink);
-      white-space: pre;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    /* ==========================================================================
        TOAST NOTIFICATION
        ========================================================================== */
     .toast-banner {
@@ -879,8 +783,8 @@
   <div id="home-view">
     <header class="zr-topbar">
       <div class="zr-topbar-inner">
-        <div class="zr-brand" aria-label="offroom"><span class="logo-bracket">[</span> offroom <span class="logo-bracket">]</span><span class="zr-version">v1.0.0</span></div>
-        <button id="open-source-btn" class="zr-nav-link" type="button">open source</button>
+        <div class="zr-brand" aria-label="offroom"><span class="logo-bracket">[</span> offroom <span class="logo-bracket">]</span><span class="zr-version">v1.0.1</span></div>
+        <a class="zr-nav-link" href="https://github.com/offroom-org/offroom" target="_blank" rel="noopener noreferrer">open source</a>
       </div>
     </header>
 
@@ -973,25 +877,6 @@
           dir="auto"
         ></textarea>
         <button id="send-btn" type="button" disabled>Send</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-     VERIFIED OPEN SOURCE MODAL
-     ======================================================================== -->
-  <div id="source-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="source-modal-title">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2 id="source-modal-title" class="modal-title">Verified Open Source</h2>
-        <button id="close-source-x" class="modal-close" type="button" aria-label="Close">X</button>
-      </div>
-      <div class="modal-body">
-        <pre id="source-code-viewer" class="source-viewer"></pre>
-        <div class="modal-actions">
-          <button id="copy-source-btn" class="zr-btn zr-btn-primary" type="button">Copy Code</button>
-          <button id="close-source-btn" class="zr-btn zr-btn-secondary" type="button">Close</button>
-        </div>
       </div>
     </div>
   </div>
@@ -2910,14 +2795,7 @@
       const messagesContainer = document.getElementById("messages");
       const msgInput = document.getElementById("msg-input");
       const sendBtn = document.getElementById("send-btn");
-      const openSourceBtn = document.getElementById("open-source-btn");
-      const sourceModal = document.getElementById("source-modal");
-      const sourceCodeViewer = document.getElementById("source-code-viewer");
-      const copySourceBtn = document.getElementById("copy-source-btn");
-      const closeSourceBtn = document.getElementById("close-source-btn");
-      const closeSourceX = document.getElementById("close-source-x");
       const toastEl = document.getElementById("toast");
-      const PRISTINE_DOCUMENT_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 
       let toastTimer = null;
       let destroyConfirmTimer = null;
@@ -3235,7 +3113,6 @@
           session.connectedRelayCount = 0;
 
           clearMessageDom();
-          if (sourceCodeViewer) sourceCodeViewer.textContent = "";
           statusPill.classList.remove("connected", "offline");
           statusPill.classList.add("waiting");
           statusText.textContent = "Waiting";
@@ -3389,7 +3266,6 @@
 
         clearMessageDom();
         hideTypingIndicator();
-        if (sourceCodeViewer) sourceCodeViewer.textContent = "";
         msgInput.value = "";
         msgInput.style.height = "36px";
         sendBtn.disabled = true;
@@ -3547,31 +3423,6 @@
           e.preventDefault();
           handleSendMessage();
         }
-      });
-
-      /* Verified Open Source Modal */
-      function openSourceModal() {
-        try {
-          sourceCodeViewer.textContent = PRISTINE_DOCUMENT_HTML;
-        } catch (e) {}
-        sourceModal.classList.remove("hidden");
-      }
-
-      function closeSourceModal() {
-        sourceModal.classList.add("hidden");
-      }
-
-      openSourceBtn.addEventListener("click", openSourceModal);
-      closeSourceBtn.addEventListener("click", closeSourceModal);
-      closeSourceX.addEventListener("click", closeSourceModal);
-
-      sourceModal.addEventListener("click", function (e) {
-        if (e.target === sourceModal) closeSourceModal();
-      });
-
-      copySourceBtn.addEventListener("click", function () {
-        copyToClipboard(sourceCodeViewer.textContent || "");
-        showToast("Copied!");
       });
 
       /* Mobile Viewport, Smart Tab-Return Wake & Lifecycle Cleanup */

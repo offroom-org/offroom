@@ -141,8 +141,8 @@ This attestation is bound to the SHA-256 above. Any edit to `index.html` invalid
 - No inline event-handler attributes and no inline `style` attributes in the HTML; CSSOM style changes are used instead, so the style hash is sufficient.
 
 **Current hashes:**
-- Script: `sha256-jySzzAM9Nff77NnrC/wti7rhFWx/BXFQi9y2QIAeXQk=`
-- Style: `sha256-Js2RTaq1oiXd7JQrL2+ApnUoM5vNRGA8XI1knp6iFVk=`
+- Script: `sha256-OokqtvVb+jwcz2p74GvjHjavkiCIUmDVSgDkPbUA8hU=`
+- Style: `sha256-+CLjNkj08FP50nn3t6tP0U6W2oWQLnQ/xIalrjr8zlc=`
 
 **Browser verification:** local Chromium loaded the file with CSP active; the script ran (chat mode entered), the stylesheet applied (`rgb(0, 160, 130)`), destroy wiped the room, and there were no CSP / Trusted Types console errors. A relay returned 503, which is an external relay availability error, not a policy violation.
 
@@ -268,7 +268,7 @@ The meta CSP cannot enforce `frame-ancestors`. Set the following at the edge as 
 
 ```text
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-jySzzAM9Nff77NnrC/wti7rhFWx/BXFQi9y2QIAeXQk='; style-src 'sha256-Js2RTaq1oiXd7JQrL2+ApnUoM5vNRGA8XI1knp6iFVk='; img-src 'self' data:; connect-src wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'; trusted-types 'none'; require-trusted-types-for 'script';
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-OokqtvVb+jwcz2p74GvjHjavkiCIUmDVSgDkPbUA8hU='; style-src 'sha256-+CLjNkj08FP50nn3t6tP0U6W2oWQLnQ/xIalrjr8zlc='; img-src 'self' data:; connect-src wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'; trusted-types 'none'; require-trusted-types-for 'script';
   X-Content-Type-Options: nosniff
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
   Referrer-Policy: no-referrer
