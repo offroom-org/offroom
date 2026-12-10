@@ -48,3 +48,8 @@ offroom/
 ├── SECURITY_AUDIT.md   # Threat model, cryptographic design, and security audit notes
 ├── offroom-logo.png    # Brand mark
 └── LICENSE             # GNU Affero General Public License v3.0
+```
+
+## Disclaimer
+
+For lawful private communication only. Users are solely responsible for all content shared.
