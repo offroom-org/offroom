@@ -2,7 +2,7 @@
   <img src="./offroom-logo.png" alt="offroom logo" width="96" />
 </p>
 
-<h1 align="center">[ offroom ] v1.0.1</h1>
+<h1 align="center">[ offroom ] v1.1.0</h1>
 
 <p align="center">
   <strong>Zero-trace, end-to-end encrypted chat rooms that live strictly in RAM.</strong><br/>
@@ -23,6 +23,16 @@ Most "private" messaging apps still require phone numbers, accounts, or central 
 
 Every chat room is ephemeral: cryptographic keys and messages exist exclusively in volatile browser memory (**RAM**) and are permanently wiped the moment you close or destroy the session.
 
+## v1.1.0 Zero-Trace Features
+
+* **Live `index.html` SHA-256 Verifier:** The landing page fetches its own raw HTML bytes into RAM with `cache: 'no-store'` and displays the SHA-256 above the footer. Compare it with the published checksum below; clicking the line copies only the 64-character digest and shows `SHA-256 copied!`.
+* **4-Digit ECDH Safety PIN:** After the **ECDH P-256** handshake, both peers derive the same 4-digit code via **SHA-256** over the shared secret. Compare it out of band to detect man-in-the-middle tampering; mismatched PINs mean the peers are not talking directly.
+* **Auto-Wipe Ephemeral Messages (`15s` / `30s`):** The sender selects a TTL, the encrypted payload carries the TTL metadata, and both peers show a live second-by-second countdown. At zero, the message is removed from RAM (including the sender outbox) and its DOM node is deleted; `Destroy` clears every pending timer immediately.
+* **Encrypted Tab Visibility Alerts (`visibilitychange`):** When the tab is hidden or shown, the client sends a fixed-size-padded, **AES-256-GCM** encrypted presence packet. The peer sees `Peer left the screen` or `Peer is back`; duplicate states are suppressed, and the app performs no server-side or plaintext presence logging.
+* **Explicit-Only Clipboard Access:** Creating or entering a room never writes to the clipboard automatically. Clipboard access happens only on an explicit user click: `Copy Link` copies the room URL and shows `Link copied!`; the `Live SHA-256` line copies the digest and shows `SHA-256 copied!`.
+* **Post-Release Audit Hardening:** Every `MSG` packet must carry an explicit `ttl` of `0`, `15`, or `30`; missing or out-of-range values are rejected. Message DOM nodes are blanked before removal, and `Destroy` immediately scrubs plaintext, outbox copies, and key material before waiting for the best-effort `BURN` relay flush.
+* **Final Lifecycle Hardening:** Both `visibilitychange` listeners are session-scoped and removed on every destroy/wipe path. Every room-owned timeout and interval—TTL wipes, countdowns, HELLO/PING/presence loops, reconnect timers, typing/presence debounces, the Destroy confirmation, and the relay `onopen` 250 ms presence send—runs through one centralized registry that is cleared synchronously on destruction. `performWipe()` then calls `closeTransports()` synchronously, so relay sockets and the `BroadcastChannel` are closed immediately and both registries remain empty after every manual `Destroy` and incoming `BURN` path. A top-of-function `session.destroying` guard makes repeated non-immediate `destroyRoom()` requests complete no-ops while a graceful `BURN` drain is in flight, while immediate `BURN`/pagehide teardown still takes precedence.
+
 ## Core Security Architecture
 
 * **End-to-End Encryption (E2EE):** Ephemeral **ECDH P-256** key exchange combined with **HKDF** key derivation and forward-secret **AES-256-GCM** message encryption.
@@ -36,7 +46,14 @@ Every chat room is ephemeral: cryptographic keys and messages exist exclusively 
 `offroom` is shipped as a self-contained single HTML file (`index.html`) so anyone can inspect every line of cryptographic and network logic directly:
 
 1. **Inspect the Source:** Read `index.html` and review the cryptographic primitives and network handlers.
-2. **Verify Release Integrity:** Compare the `SHA-256` checksum of the live `index.html` served at [`offroom.org`](https://offroom.org) against the official [`v1.0.1` Release](https://github.com/offroom-org/offroom/releases) hash.
+2. **Verify Release Integrity:** Compare the live `Live SHA-256` value shown above the footer (or a local `sha256sum index.html`) against the official [`v1.1.0` Release](https://github.com/offroom-org/offroom/releases) checksum:
+
+   ```text
+   cfd16179a4ed90fe7ded645930edbfd4d2be22ea9f81d203e8a53d9068be903c
+   ```
+
+   Click the verifier line to copy the digest (`SHA-256 copied!`), then compare it with the published release checksum.
+
 3. **Self-Host Anywhere:** Download `index.html` and open it locally in any modern browser or deploy it to your own static host.
 
 ## Project Structure

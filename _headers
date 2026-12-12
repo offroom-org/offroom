@@ -1,7 +1,7 @@
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-ZLwwtP31AWhusnJeBpUTP+HKCe3FT8OmHtr2K7bcPOE='; style-src 'sha256-Jng3ziMrHCKLEAoPcdeCk9NDmuTrb0Z4UQj01Z+5EYU='; img-src 'self' data:; connect-src 'self' wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'; trusted-types 'none'; require-trusted-types-for 'script';
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=()

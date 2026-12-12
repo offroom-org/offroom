@@ -23,7 +23,7 @@
   <meta property="og:image" content="./offroom-logo.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="./offroom-logo.png" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OokqtvVb+jwcz2p74GvjHjavkiCIUmDVSgDkPbUA8hU='; style-src 'sha256-+CLjNkj08FP50nn3t6tP0U6W2oWQLnQ/xIalrjr8zlc='; img-src 'self' data:; connect-src wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZLwwtP31AWhusnJeBpUTP+HKCe3FT8OmHtr2K7bcPOE='; style-src 'sha256-Jng3ziMrHCKLEAoPcdeCk9NDmuTrb0Z4UQj01Z+5EYU='; img-src 'self' data:; connect-src 'self' wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script';" />
   <link id="favicon-link" rel="icon" type="image/png" href="./offroom-logo.png">
   <title>[ offroom ]</title>
   <style>
@@ -387,6 +387,33 @@
       margin: 0 0 10px;
     }
 
+    .live-sha256 {
+      margin: 0 auto 6px;
+      padding: 0 8px;
+      max-width: 100%;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--zr-green-dark);
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .live-sha256.copyable {
+      cursor: pointer;
+      text-decoration: underline dotted rgba(0, 127, 103, 0.45);
+      text-underline-offset: 2px;
+    }
+
+    .live-sha256.copyable:hover {
+      color: var(--zr-green-deep);
+    }
+
+    .live-sha256.unavailable {
+      color: var(--ink-muted);
+    }
+
     .legal-disclaimer {
       margin: 0 auto 4px;
       font-size: 11px;
@@ -497,6 +524,22 @@
       background: var(--offline-ink);
     }
 
+    .pin-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border: 1px solid var(--zr-yellow-border);
+      border-radius: 2px;
+      background: var(--zr-yellow-tint);
+      color: var(--zr-green-deep);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      user-select: none;
+    }
+
     .chat-actions {
       display: flex;
       align-items: center;
@@ -600,6 +643,40 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .msg-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .msg-ttl {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--zr-green-dark);
+      background: var(--zr-green-tint);
+      border: 1px solid var(--zr-green-border);
+      border-radius: 2px;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    .system-notice {
+      align-self: center;
+      max-width: 92%;
+      padding: 2px 8px;
+      border: 1px solid var(--zr-yellow-border);
+      border-radius: 2px;
+      background: var(--zr-yellow-tint);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
     .msg-body {
       padding: 8px 10px;
       background: var(--bg-white);
@@ -668,6 +745,7 @@
 
     #msg-input {
       flex: 1;
+      min-width: 0;
       min-height: 36px;
       max-height: 104px;
       border: 1px solid var(--border-input);
@@ -713,6 +791,25 @@
     #send-btn:disabled {
       opacity: 0.55;
       cursor: default;
+    }
+
+    #ttl-select {
+      height: 36px;
+      padding: 0 4px;
+      border: 1px solid var(--border-input);
+      border-radius: 2px;
+      background: var(--bg-white);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #ttl-select:focus {
+      border-color: var(--zr-green);
+      outline: none;
     }
 
     /* ==========================================================================
@@ -783,7 +880,7 @@
   <div id="home-view">
     <header class="zr-topbar">
       <div class="zr-topbar-inner">
-        <div class="zr-brand" aria-label="offroom"><span class="logo-bracket">[</span> offroom <span class="logo-bracket">]</span><span class="zr-version">v1.0.1</span></div>
+        <div class="zr-brand" aria-label="offroom"><span class="logo-bracket">[</span> offroom <span class="logo-bracket">]</span><span class="zr-version">v1.1.0</span></div>
         <a class="zr-nav-link" href="https://github.com/offroom-org/offroom" target="_blank" rel="noopener noreferrer">open source</a>
       </div>
     </header>
@@ -814,9 +911,10 @@
             <div id="how-heading" class="box-header-tint">How it works?</div>
             <div class="sidebar-body">
               <ul class="how-list">
-                <li><span class="how-step-num">1.</span> Create a room and share the direct link with your peer.</li>
-                <li><span class="how-step-num">2.</span> Keys and messages are encrypted locally in browser memory.</li>
-                <li><span class="how-step-num">3.</span> Closing or destroying wipes session keys from RAM.</li>
+                <li><span class="how-step-num">1.</span> Create a room and share the direct link with your peer—keys stay in the URL fragment and never reach the server.</li>
+                <li><span class="how-step-num">2.</span> Confirm the matching 4-digit verification PIN to rule out interception.</li>
+                <li><span class="how-step-num">3.</span> Chat with forward-secret encryption and optional auto-expiring timers (<code>15s</code> / <code>30s</code>) strictly in RAM.</li>
+                <li><span class="how-step-num">4.</span> Closing or clicking <strong>Destroy</strong> instantly wipes keys, messages, and session state from memory on both ends.</li>
               </ul>
             </div>
           </aside>
@@ -834,6 +932,7 @@
 
       <footer class="zr-footer">
         <hr class="zr-footer-rule" />
+        <p id="live-sha256" class="live-sha256" aria-live="polite">Live SHA-256: verifying…</p>
         <p class="legal-disclaimer">For lawful private communication only. Users are solely responsible for all content shared.</p>
         <p class="copyright-line">a zero-trace production &bull; offroom &copy; 2026</p>
       </footer>
@@ -852,6 +951,7 @@
             <span class="status-dot"></span>
             <span id="status-text">Waiting</span>
           </span>
+          <span id="pin-pill" class="pin-pill hidden" aria-label="Safety code"></span>
         </div>
         <div class="chat-actions">
           <button id="copy-link-btn" type="button">Copy Link</button>
@@ -866,6 +966,11 @@
 
     <div class="chat-composer">
       <div class="chat-composer-inner">
+        <select id="ttl-select" aria-label="Auto-wipe messages" title="Auto-wipe messages">
+          <option value="0">Off</option>
+          <option value="15">15s</option>
+          <option value="30">30s</option>
+        </select>
         <textarea
           id="msg-input"
           rows="1"
@@ -1353,6 +1458,16 @@
           256
         );
         return new Uint8Array(bits);
+      }
+
+      /* Deterministic 4-digit safety code from the ECDH shared secret.
+         Both peers derive the same PIN; compare it out-of-band to rule out
+         a relay-side MITM. The digest buffer is scrubbed after use. */
+      async function deriveSafetyPin(sharedSecretBytes) {
+        const hash = await crypto.subtle.digest("SHA-256", sharedSecretBytes);
+        const code = new DataView(hash).getUint32(0) % 10000;
+        zeroizeBuffer(new Uint8Array(hash));
+        return String(code).padStart(4, "0");
       }
 
       async function importP256PublicKey(rawBytes) {
@@ -1955,7 +2070,54 @@
         lastTypingSent: 0,
         postConnectHellos: 0,
         connectedRelayCount: 0,
+        safetyPin: "",
+        presenceDebounceTimer: null,
+        presenceListenerAttached: false,
+        visibilityWakeAttached: false,
+        lastPresenceState: "",
       };
+
+      /* ======================================================================
+         CENTRALIZED ROOM-OWNED TIMER REGISTRY
+         Every timeout/interval owned by a live room is registered here, so
+         clearAllRoomTimers() can synchronously cancel every one of them.
+         ====================================================================== */
+      const roomTimeouts = new Set();
+      const roomIntervals = new Set();
+
+      function setRoomTimeout(callback, delay) {
+        const id = setTimeout(function () {
+          roomTimeouts.delete(id);
+          callback();
+        }, delay);
+        roomTimeouts.add(id);
+        return id;
+      }
+
+      function clearRoomTimeout(id) {
+        if (id === null || id === undefined) return;
+        roomTimeouts.delete(id);
+        clearTimeout(id);
+      }
+
+      function setRoomInterval(callback, delay) {
+        const id = setInterval(callback, delay);
+        roomIntervals.add(id);
+        return id;
+      }
+
+      function clearRoomInterval(id) {
+        if (id === null || id === undefined) return;
+        roomIntervals.delete(id);
+        clearInterval(id);
+      }
+
+      function clearAllRoomTimers() {
+        for (const id of roomTimeouts) clearTimeout(id);
+        roomTimeouts.clear();
+        for (const id of roomIntervals) clearInterval(id);
+        roomIntervals.clear();
+      }
 
       /* Monotonic room-init generation. Every destroy/wipe or newer enterRoom()
          invalidates all older asynchronous continuations. */
@@ -2113,7 +2275,7 @@
                 "#p": [roomOwner.channelHex]
               };
               ws.send(JSON.stringify(["REQ", session.subId, subFilter]));
-              setTimeout(function () {
+              setRoomTimeout(function () {
                 if (relaySocketCurrent() && ws.readyState === WebSocket.OPEN) {
                   sendPresencePacket();
                 }
@@ -2166,11 +2328,11 @@
             if (!relaySocketCurrent()) return;
             r.connected = false;
             r.socket = null;
-            if (session.reconnectTimers[idx]) clearTimeout(session.reconnectTimers[idx]);
+            if (session.reconnectTimers[idx]) clearRoomTimeout(session.reconnectTimers[idx]);
             const attempt = (session.reconnectAttempts[idx] || 0) + 1;
             session.reconnectAttempts[idx] = attempt;
             const delay = Math.min(20000, Math.floor(1200 * Math.pow(1.5, attempt))) + Math.floor(Math.random() * 800);
-            session.reconnectTimers[idx] = setTimeout(function () {
+            session.reconnectTimers[idx] = setRoomTimeout(function () {
               if (!relayEntryCurrent()) return;
               if (!r.healthy || r.rejectedKind20420 || r.requiresAuth) {
                 const standby = findStandbyRelay(r.isCore);
@@ -2204,6 +2366,21 @@
         }
       }
 
+      /* Room-scoped tab-return wake listener. It is never attached at global
+         page load: enterRoom() attaches it only after a session becomes active,
+         and destroyRoom()/performWipe() remove it explicitly. */
+      function handleVisibilityWake() {
+        if (document.visibilityState === "visible") {
+          wakeNetworkAndPresence();
+        }
+      }
+
+      function attachVisibilityWake() {
+        if (session.visibilityWakeAttached) return;
+        document.addEventListener("visibilitychange", handleVisibilityWake);
+        session.visibilityWakeAttached = true;
+      }
+
       /* Immediate network & presence recovery when mobile tab returns from background */
       function wakeNetworkAndPresence() {
         if (!session.active || session.destroyed) return;
@@ -2218,7 +2395,7 @@
             } catch (e) {}
           } else if (!r.socket || r.socket.readyState === WebSocket.CLOSED || r.socket.readyState === WebSocket.CLOSING) {
             if (session.reconnectTimers[i]) {
-              clearTimeout(session.reconnectTimers[i]);
+              clearRoomTimeout(session.reconnectTimers[i]);
               session.reconnectTimers[i] = null;
             }
             r.connected = false;
@@ -2265,26 +2442,26 @@
         }
 
         sendHelloPacket();
-        if (session.helloTimer !== null) clearInterval(session.helloTimer);
-        session.helloTimer = setInterval(function () {
+        if (session.helloTimer !== null) clearRoomInterval(session.helloTimer);
+        session.helloTimer = setRoomInterval(function () {
           if (!session.active || session.destroyed || session.lockedPeerPub) {
-            if (session.helloTimer !== null) clearInterval(session.helloTimer);
+            if (session.helloTimer !== null) clearRoomInterval(session.helloTimer);
             session.helloTimer = null;
             return;
           }
           sendHelloPacket();
         }, 1600);
 
-        if (session.pingTimer) clearInterval(session.pingTimer);
-        session.pingTimer = setInterval(function () {
+        if (session.pingTimer) clearRoomInterval(session.pingTimer);
+        session.pingTimer = setRoomInterval(function () {
           if (!session.active || session.destroyed) return;
           if (session.lockedPeerPub && session.sendChainKey && session.handshakeAcked) {
             broadcastPacket({ t: "PING", sid: session.sessionId }, true);
           }
         }, 3500);
 
-        if (session.presenceTimer) clearInterval(session.presenceTimer);
-        session.presenceTimer = setInterval(function () {
+        if (session.presenceTimer) clearRoomInterval(session.presenceTimer);
+        session.presenceTimer = setRoomInterval(function () {
           if (!session.active || session.destroyed) return;
           if (session.handshakeAcked && session.lastPeerSeen > 0) {
             if (Date.now() - session.lastPeerSeen > 15000) {
@@ -2479,12 +2656,15 @@
         let peerEcPubRaw = null;
         let sharedBits = null;
         let keys = null;
+        let safetyPin = "";
         try {
           peerEcPubRaw = hexToBytes(peerPubHex);
           if (!validateP256PublicRaw(peerEcPubRaw)) return false;
           const peerEcKey = await importP256PublicKey(peerEcPubRaw);
           if (!stillCurrent()) return false;
           sharedBits = await ecdhP256SharedBits(localEcdhKeyPair.privateKey, peerEcKey);
+          if (!stillCurrent()) return false;
+          safetyPin = await deriveSafetyPin(sharedBits);
           if (!stillCurrent()) return false;
           keys = await deriveRootAndChainKeys(
             identity.roomSecret,
@@ -2515,8 +2695,11 @@
             ? session.deferredPeerHelloNonce : "";
           session.handshakeAcked = false;
           session.ecdhKeyPair = null;
+          session.safetyPin = safetyPin;
+          safetyPin = "";
+          showSafetyPin(session.safetyPin);
           if (session.helloTimer !== null) {
-            clearInterval(session.helloTimer);
+            clearRoomInterval(session.helloTimer);
             session.helloTimer = null;
           }
           return true;
@@ -2530,6 +2713,7 @@
             zeroizeBuffer(keys.receiveChainKey);
             keys = null;
           }
+          safetyPin = "";
           /* Only clear our own claim; a wipe or newer room may have already
              installed a different generation/claim. */
           if (stillCurrent()) session.handshakeClaimedSid = "";
@@ -2542,7 +2726,7 @@
         LOCKED: ["t", "sid", "targetSid"],
         PING: ["t", "sid"],
         TYPING: ["t", "sid"],
-        MSG: ["t", "sid", "text", "ts"],
+        MSG: ["t", "sid", "text", "ts", "ttl"],
         BURN: ["t", "sid"]
       };
 
@@ -2552,8 +2736,12 @@
         if (typeof type !== "string" || !Object.prototype.hasOwnProperty.call(PACKET_FIELDS, type)) return false;
         const allowed = PACKET_FIELDS[type];
         const keys = Object.keys(data);
+        /* `ttl` is mandatory on every MSG packet. Only HELLO_ACK.replyNonce
+           remains optional. */
         const hasOptionalReply = type === "HELLO_ACK" && Object.prototype.hasOwnProperty.call(data, "replyNonce");
-        if (keys.length !== allowed.length + (hasOptionalReply ? 1 : 0)) return false;
+        const requiredFieldCount = allowed.length;
+        const optionalFieldCount = hasOptionalReply ? 1 : 0;
+        if (keys.length !== requiredFieldCount + optionalFieldCount) return false;
         for (let i = 0; i < keys.length; i++) {
           if (allowed.indexOf(keys[i]) < 0 && !(hasOptionalReply && keys[i] === "replyNonce")) return false;
         }
@@ -2572,9 +2760,28 @@
         } else if (type === "MSG") {
           if (typeof data.text !== "string" || data.text.length < 1 || data.text.length > MAX_MESSAGE_BYTES) return false;
           if (encoder.encode(data.text).length > MAX_MESSAGE_BYTES) return false;
+          if (typeof data.ttl !== "number" || ![0, 15, 30].includes(data.ttl)) return false;
           if (!Number.isSafeInteger(data.ts) || Math.abs(Date.now() - data.ts) > MAX_MESSAGE_SKEW_MS) return false;
         }
         return true;
+      }
+
+      /* Presence control packets use a domain-separated shape so they can
+         never be confused with a normal message or handshake packet:
+         exactly { type: "presence", state: "away" | "active" }. */
+      function validatePresencePacket(data) {
+        if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+        const keys = Object.keys(data);
+        if (keys.length !== 2) return false;
+        let hasType = false;
+        let hasState = false;
+        for (let i = 0; i < keys.length; i++) {
+          if (keys[i] === "type") hasType = true;
+          else if (keys[i] === "state") hasState = true;
+          else return false;
+        }
+        return hasType && hasState && data.type === "presence" &&
+          (data.state === "away" || data.state === "active");
       }
 
       function verifyRelayEvent(ev) {
@@ -2628,7 +2835,13 @@
         if (!session.handshakeAcked || session.peerState !== "connected" || !session.sendChainKey) return;
         while (roomIdentityCurrent(roomOwner) && session.outboxQueue.length > 0) {
           const item = session.outboxQueue.shift();
-          await broadcastPacket({ t: "MSG", sid: session.sessionId, text: item.text, ts: Date.now() }, true);
+          await broadcastPacket({
+            t: "MSG",
+            sid: session.sessionId,
+            text: item.text,
+            ts: Date.now(),
+            ttl: item.ttl === 15 || item.ttl === 30 ? item.ttl : 0
+          }, true);
           if (!roomIdentityCurrent(roomOwner)) return;
         }
       }
@@ -2688,8 +2901,9 @@
         session.handshakeAcked = true;
         session.lastPeerSeen = Date.now();
         setPeerState("connected");
+        attachPresenceListener();
         if (session.helloTimer !== null) {
-          clearInterval(session.helloTimer);
+          clearRoomInterval(session.helloTimer);
           session.helloTimer = null;
         }
         if (isHexString(data.replyNonce, HANDSHAKE_NONCE_HEX_LEN) &&
@@ -2725,9 +2939,9 @@
           if (!unpacked) return;
           if (!allowRate("in_event_global", "*", 200, 10000)) return;
           const data = unpacked.data;
-          if (!validatePacketData(data)) return;
 
           if (unpacked.mode === 0x00) {
+            if (!validatePacketData(data)) return;
             if (data.t === "LOCKED") {
               if (data.targetSid === session.sessionId && !session.lockedPeerSid) {
                 if (allowRate("in_locked", ev.pubkey, 2, 10000)) destroyRoom("locked", true);
@@ -2747,9 +2961,20 @@
           /* Ratchet-mode dispatch mutates peer/presence/DOM/outbox state and
              must only run for the exact room that decrypted the packet. */
           if (!roomIdentityCurrent(roomOwner)) return;
-          if (!session.lockedPeerSid ||
-              !session.lockedPeerRelayPub ||
-              data.sid !== session.lockedPeerSid ||
+          if (!session.lockedPeerSid || !session.lockedPeerRelayPub) return;
+
+          if (validatePresencePacket(data)) {
+            if (!session.handshakeAcked) return;
+            if (ev.pubkey !== session.lockedPeerRelayPub) return;
+            if (!allowRate("in_presence", session.lockedPeerSid, 12, 10000)) return;
+            session.lastPeerSeen = Date.now();
+            setPeerState("connected");
+            appendPresenceNotice(data.state);
+            return;
+          }
+
+          if (!validatePacketData(data)) return;
+          if (data.sid !== session.lockedPeerSid ||
               ev.pubkey !== session.lockedPeerRelayPub) return;
 
           if (data.t === "PING") {
@@ -2774,7 +2999,9 @@
             setPeerState("connected");
             hideTypingIndicator();
             const cleanText = data.text.replace(/\0/g, "");
-            if (cleanText.length > 0) appendMessage(cleanText, "in", data.ts);
+            /* validatePacketData() already guarantees ttl is 0, 15, or 30. */
+            const ttl = data.ttl;
+            if (cleanText.length > 0) appendMessage(cleanText, "in", data.ts, ttl);
           } else if (data.t === "BURN") {
             destroyRoom("peer", true);
           }
@@ -2795,6 +3022,8 @@
       const messagesContainer = document.getElementById("messages");
       const msgInput = document.getElementById("msg-input");
       const sendBtn = document.getElementById("send-btn");
+      const ttlSelect = document.getElementById("ttl-select");
+      const pinPill = document.getElementById("pin-pill");
       const toastEl = document.getElementById("toast");
 
       let toastTimer = null;
@@ -2836,6 +3065,49 @@
         } catch (e) {}
       }
 
+      /* Live self-integrity check: hash the exact bytes of the document the
+         browser received. The digest matches `sha256sum index.html` byte for
+         byte when the file is served unmodified over HTTP(S). */
+      async function initLiveSha256() {
+        const hashEl = document.getElementById("live-sha256");
+        if (!hashEl) return;
+        try {
+          if (!window.fetch || !window.crypto || !window.crypto.subtle) {
+            throw new Error("verification unavailable");
+          }
+          const response = await fetch(window.location.href, {
+            cache: "no-store",
+            credentials: "omit"
+          });
+          if (!response.ok) throw new Error("fetch failed");
+          const buffer = await response.arrayBuffer();
+          const digest = await crypto.subtle.digest("SHA-256", buffer);
+          const hex = bytesToHex(new Uint8Array(digest));
+          if (!/^[0-9a-f]{64}$/.test(hex)) throw new Error("invalid digest");
+          hashEl.textContent = "Live SHA-256: " + hex;
+          hashEl.classList.add("copyable");
+          hashEl.title = "Click to copy SHA-256";
+          hashEl.setAttribute("role", "button");
+          hashEl.setAttribute("tabindex", "0");
+
+          const copyLiveHash = function () {
+            copyToClipboard(hex);
+            showToast("SHA-256 copied!");
+          };
+          hashEl.addEventListener("click", copyLiveHash);
+          hashEl.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              copyLiveHash();
+            }
+          });
+        } catch (e) {
+          hashEl.textContent = "Live SHA-256: serve over HTTP(S) to verify";
+          hashEl.classList.add("unavailable");
+          hashEl.title = "Open this page over HTTP(S) to compute its live SHA-256";
+        }
+      }
+
       function syncChatViewport() {
         if (!session.active) return;
         try {
@@ -2872,6 +3144,118 @@
         }
       }
 
+      function showSafetyPin(pin) {
+        if (!pinPill) return;
+        if (typeof pin !== "string" || !/^[0-9]{4}$/.test(pin)) {
+          clearSafetyPin();
+          return;
+        }
+        pinPill.textContent = "PIN: " + pin;
+        pinPill.title = "Compare this code with your peer to rule out a man-in-the-middle";
+        pinPill.classList.remove("hidden");
+      }
+
+      function clearSafetyPin() {
+        session.safetyPin = "";
+        if (pinPill) {
+          pinPill.textContent = "";
+          pinPill.removeAttribute("title");
+          pinPill.classList.add("hidden");
+        }
+      }
+
+      function scheduleMessageWipe(card, ttl, onWipe, ttlBadge) {
+        if (!card || (ttl !== 15 && ttl !== 30)) return;
+        let remaining = ttl;
+        let countdownId = null;
+        let wipeId = null;
+        let wiped = false;
+        const wipeNow = function () {
+          if (wiped) return;
+          wiped = true;
+          if (countdownId !== null) {
+            clearRoomInterval(countdownId);
+            countdownId = null;
+          }
+          if (wipeId !== null) {
+            clearRoomTimeout(wipeId);
+            wipeId = null;
+          }
+          try {
+            if (typeof onWipe === "function") onWipe();
+          } catch (e) {}
+          try {
+            card.textContent = "";
+            if (card.parentNode) card.parentNode.removeChild(card);
+          } catch (e) {}
+        };
+        wipeId = setRoomTimeout(wipeNow, ttl * 1000);
+        if (ttlBadge) {
+          countdownId = setRoomInterval(function () {
+            if (wiped || !card.parentNode) {
+              if (countdownId !== null) {
+                clearRoomInterval(countdownId);
+                countdownId = null;
+              }
+              return;
+            }
+            remaining -= 1;
+            if (remaining <= 0) {
+              wipeNow();
+              return;
+            }
+            ttlBadge.textContent = remaining + "s";
+          }, 1000);
+        }
+      }
+
+      function attachPresenceListener() {
+        if (session.presenceListenerAttached) return;
+        document.addEventListener("visibilitychange", handlePresenceVisibilityChange);
+        session.presenceListenerAttached = true;
+      }
+
+      function detachPresenceListener() {
+        if (session.presenceListenerAttached) {
+          document.removeEventListener("visibilitychange", handlePresenceVisibilityChange);
+          session.presenceListenerAttached = false;
+        }
+        if (session.presenceDebounceTimer !== null) {
+          clearRoomTimeout(session.presenceDebounceTimer);
+          session.presenceDebounceTimer = null;
+        }
+      }
+
+      function handlePresenceVisibilityChange() {
+        if (!session.active || session.destroyed || session.destroying) return;
+        if (!session.handshakeAcked || !session.sendChainKey) return;
+        if (session.presenceDebounceTimer !== null) {
+          clearRoomTimeout(session.presenceDebounceTimer);
+          session.presenceDebounceTimer = null;
+        }
+        session.presenceDebounceTimer = setRoomTimeout(function () {
+          session.presenceDebounceTimer = null;
+          if (!session.active || session.destroyed || session.destroying) return;
+          if (!session.handshakeAcked || !session.sendChainKey) return;
+          broadcastPacket(
+            { type: "presence", state: document.hidden ? "away" : "active" },
+            true
+          ).catch(function () {});
+        }, 300);
+      }
+
+      function appendPresenceNotice(state) {
+        if (state !== "away" && state !== "active") return;
+        if (session.lastPresenceState === state) return;
+        session.lastPresenceState = state;
+        const notice = document.createElement("div");
+        notice.className = "system-notice";
+        notice.setAttribute("role", "status");
+        notice.textContent = state === "away" ? "Peer left the screen" : "Peer is back";
+        messagesContainer.appendChild(notice);
+        scrollToBottom();
+      }
+
       function formatDeviceTime(ts) {
         try {
           if (!Number.isFinite(ts)) return "";
@@ -2883,8 +3267,9 @@
         }
       }
 
-      function appendMessage(text, direction, ts) {
+      function appendMessage(text, direction, ts, ttl, onWipe) {
         const typingEl = document.getElementById("typing-indicator-card");
+        const safeTtl = (ttl === 15 || ttl === 30) ? ttl : 0;
 
         const card = document.createElement("div");
         card.className = "msg-card " + direction;
@@ -2900,8 +3285,20 @@
         time.className = "msg-time";
         time.textContent = formatDeviceTime(ts);
 
+        const meta = document.createElement("span");
+        meta.className = "msg-meta";
+        let ttlBadge = null;
+        if (safeTtl > 0) {
+          ttlBadge = document.createElement("span");
+          ttlBadge.className = "msg-ttl";
+          ttlBadge.textContent = safeTtl + "s";
+          ttlBadge.title = "Auto-wipes after " + safeTtl + " seconds";
+          meta.appendChild(ttlBadge);
+        }
+        meta.appendChild(time);
+
         header.appendChild(author);
-        header.appendChild(time);
+        header.appendChild(meta);
 
         const body = document.createElement("div");
         body.className = "msg-body";
@@ -2921,6 +3318,8 @@
           messagesContainer.appendChild(card);
         }
         scrollToBottom();
+        if (safeTtl > 0) scheduleMessageWipe(card, safeTtl, onWipe, ttlBadge);
+        return card;
       }
 
       function showTypingIndicator() {
@@ -2951,8 +3350,8 @@
         }
         scrollToBottom();
 
-        if (session.peerTypingTimer) clearTimeout(session.peerTypingTimer);
-        session.peerTypingTimer = setTimeout(hideTypingIndicator, 3500);
+        if (session.peerTypingTimer) clearRoomTimeout(session.peerTypingTimer);
+        session.peerTypingTimer = setRoomTimeout(hideTypingIndicator, 3500);
       }
 
       function hideTypingIndicator() {
@@ -2962,7 +3361,9 @@
 
       function clearMessageDom() {
         while (messagesContainer.firstChild) {
-          messagesContainer.removeChild(messagesContainer.firstChild);
+          const node = messagesContainer.firstChild;
+          node.textContent = "";
+          messagesContainer.removeChild(node);
         }
       }
 
@@ -3111,8 +3512,15 @@
           session.bootstrapDone = false;
           session.peerEcPubKey = null;
           session.connectedRelayCount = 0;
+          session.safetyPin = "";
+          session.lastPresenceState = "";
 
+          detachPresenceListener();
+          document.removeEventListener("visibilitychange", handleVisibilityWake);
+          session.visibilityWakeAttached = false;
           clearMessageDom();
+          clearSafetyPin();
+          ttlSelect.value = "0";
           statusPill.classList.remove("connected", "offline");
           statusPill.classList.add("waiting");
           statusText.textContent = "Waiting";
@@ -3124,18 +3532,13 @@
           chatView.setAttribute("aria-hidden", "false");
           syncChatViewport();
 
-          if (isCreator) {
-            const url = getInviteUrl();
-            copyToClipboard(url);
-            showToast("Copied!");
-          }
-
           initRelayPool();
+          attachVisibilityWake();
           connectNetwork();
           committed = true;
           return true;
         } catch (e) {
-          if (!initCancelled() && session.active) performWipe("pagehide", false);
+          if (!initCancelled() && session.active) performWipe("pagehide");
           return false;
         } finally {
           if (!committed) discardInitMaterial();
@@ -3147,7 +3550,36 @@
         }
       }
 
-      function performWipe(reason, deferClose) {
+      function zeroizeOutboxPlaintext() {
+        if (!session.outboxQueue) return;
+        for (let i = 0; i < session.outboxQueue.length; i++) {
+          const item = session.outboxQueue[i];
+          if (item && typeof item.text === "string") item.text = "";
+        }
+        session.outboxQueue = [];
+      }
+
+      function zeroizeSessionSecrets() {
+        zeroizeBuffer(session.roomSecret);
+        session.roomSecret = null;
+        zeroizeBuffer(session.sendChainKey);
+        session.sendChainKey = null;
+        zeroizeBuffer(session.receiveChainKey);
+        session.receiveChainKey = null;
+        zeroizeBuffer(session.bootstrapKey);
+        session.bootstrapKey = null;
+        zeroizeBuffer(session.ecdhPubRaw);
+        session.ecdhPubRaw = null;
+        zeroizeBuffer(session.relayPriv);
+        session.relayPriv = null;
+        clearSkippedKeys();
+        session.ecdhKeyPair = null;
+        session.peerEcPubKey = null;
+        zeroizeOutboxPlaintext();
+        session.safetyPin = "";
+      }
+
+      function performWipe(reason) {
         invalidateRoomInit();
         if (session.destroyed && !session.active && !session.roomSecret) {
           wipeUrlFragment();
@@ -3158,32 +3590,9 @@
         session.destroying = false;
         session.entering = false;
 
-        if (session.helloTimer !== null) {
-          clearInterval(session.helloTimer);
-          session.helloTimer = null;
-        }
-        if (session.pingTimer !== null) {
-          clearInterval(session.pingTimer);
-          session.pingTimer = null;
-        }
-        if (session.presenceTimer !== null) {
-          clearInterval(session.presenceTimer);
-          session.presenceTimer = null;
-        }
-        if (session.peerTypingTimer !== null) {
-          clearTimeout(session.peerTypingTimer);
-          session.peerTypingTimer = null;
-        }
-        if (destroyConfirmTimer) {
-          clearTimeout(destroyConfirmTimer);
-          destroyConfirmTimer = null;
-        }
-        destroyBtn.textContent = "Destroy";
-
-        for (let i = 0; i < session.reconnectTimers.length; i++) {
-          if (session.reconnectTimers[i]) clearTimeout(session.reconnectTimers[i]);
-        }
-        session.reconnectTimers = [];
+        detachPresenceListener();
+        document.removeEventListener("visibilitychange", handleVisibilityWake);
+        session.visibilityWakeAttached = false;
 
         const closingSockets = [];
         for (let i = 0; i < session.relayPool.length; i++) {
@@ -3210,27 +3619,23 @@
             try { closingChannel.close(); } catch (e) {}
           }
         };
-        if (deferClose) {
-          setTimeout(closeTransports, 50);
-        } else {
-          closeTransports();
-        }
 
-        zeroizeBuffer(session.roomSecret);
-        session.roomSecret = null;
-        zeroizeBuffer(session.sendChainKey);
-        session.sendChainKey = null;
-        zeroizeBuffer(session.receiveChainKey);
-        session.receiveChainKey = null;
-        zeroizeBuffer(session.bootstrapKey);
-        session.bootstrapKey = null;
-        zeroizeBuffer(session.ecdhPubRaw);
-        session.ecdhPubRaw = null;
-        zeroizeBuffer(session.relayPriv);
-        session.relayPriv = null;
-        clearSkippedKeys();
-        session.ecdhKeyPair = null;
-        session.peerEcPubKey = null;
+        clearAllRoomTimers();
+
+        /* Transport teardown is synchronous and schedules no follow-up timer:
+           once clearAllRoomTimers() returns, both registries stay empty. */
+        closeTransports();
+
+        session.helloTimer = null;
+        session.pingTimer = null;
+        session.presenceTimer = null;
+        session.peerTypingTimer = null;
+        session.presenceDebounceTimer = null;
+        destroyConfirmTimer = null;
+        destroyBtn.textContent = "Destroy";
+        session.reconnectTimers = [];
+
+        zeroizeSessionSecrets();
 
         session.sessionId = "";
         session.channelHex = "";
@@ -3263,9 +3668,16 @@
         session.bootstrapDone = false;
         session.connectedRelayCount = 0;
         session.postConnectHellos = 0;
+        session.safetyPin = "";
+        session.lastPresenceState = "";
+        session.presenceDebounceTimer = null;
+        session.presenceListenerAttached = false;
+        session.visibilityWakeAttached = false;
 
         clearMessageDom();
         hideTypingIndicator();
+        clearSafetyPin();
+        ttlSelect.value = "0";
         msgInput.value = "";
         msgInput.style.height = "36px";
         sendBtn.disabled = true;
@@ -3289,22 +3701,50 @@
       }
 
       async function destroyRoom(reason, immediate) {
+        /* A graceful destroy is already in progress: ignore repeated
+           non-immediate requests before they can invalidate the room or
+           clear timers/DOM. Immediate teardown (incoming BURN / pagehide)
+           still takes precedence. */
+        if (session.destroying && !immediate) return;
         invalidateRoomInit();
+        detachPresenceListener();
+        document.removeEventListener("visibilitychange", handleVisibilityWake);
+        session.visibilityWakeAttached = false;
+        clearAllRoomTimers();
+        destroyConfirmTimer = null;
+        clearSafetyPin();
+        /* Plaintext leaves the DOM and composer immediately, before any
+           network await, and pending outbox copies are dropped. */
+        clearMessageDom();
+        hideTypingIndicator();
+        msgInput.value = "";
+        msgInput.style.height = "36px";
+        sendBtn.disabled = true;
+        zeroizeOutboxPlaintext();
         if (session.destroyed) {
           wipeUrlFragment();
           return;
         }
         if (immediate) {
-          performWipe(reason, false);
+          performWipe(reason);
           return;
         }
-        if (session.destroying) return;
         session.destroying = true;
 
         const shouldNotifyPeer = reason === "self" && session.active &&
           session.handshakeAcked && !!session.sendChainKey;
         if (shouldNotifyPeer) {
           await broadcastPacket({ t: "BURN", sid: session.sessionId }, true, true);
+
+          /* BURN is encrypted and dispatched. Destroy all local key material
+             and any plaintext that arrived during the await before waiting
+             for the relay socket buffers to drain. */
+          zeroizeSessionSecrets();
+          clearMessageDom();
+          hideTypingIndicator();
+          msgInput.value = "";
+          msgInput.style.height = "36px";
+          sendBtn.disabled = true;
 
           const flushStart = Date.now();
           await new Promise(function (resolve) {
@@ -3320,18 +3760,16 @@
               if (allDone || Date.now() - flushStart >= 800) {
                 resolve();
               } else {
-                setTimeout(checkFlush, 50);
+                setRoomTimeout(checkFlush, 50);
               }
             }
             checkFlush();
           });
         }
 
+        zeroizeSessionSecrets();
         if (session.destroyed) return;
-        session.destroyed = true;
-        session.destroying = false;
-        session.active = false;
-        performWipe(reason, shouldNotifyPeer);
+        performWipe(reason);
       }
 
       /* ======================================================================
@@ -3346,21 +3784,21 @@
       copyLinkBtn.addEventListener("click", function () {
         const url = getInviteUrl();
         copyToClipboard(url);
-        showToast("Copied!");
+        showToast("Link copied!");
       });
 
       destroyBtn.addEventListener("click", function () {
         if (destroyBtn.textContent === "Confirm?") {
           if (destroyConfirmTimer) {
-            clearTimeout(destroyConfirmTimer);
+            clearRoomTimeout(destroyConfirmTimer);
             destroyConfirmTimer = null;
           }
           destroyBtn.textContent = "Destroy";
           destroyRoom("self");
         } else {
           destroyBtn.textContent = "Confirm?";
-          if (destroyConfirmTimer) clearTimeout(destroyConfirmTimer);
-          destroyConfirmTimer = setTimeout(function () {
+          if (destroyConfirmTimer) clearRoomTimeout(destroyConfirmTimer);
+          destroyConfirmTimer = setRoomTimeout(function () {
             destroyBtn.textContent = "Destroy";
             destroyConfirmTimer = null;
           }, 3000);
@@ -3377,14 +3815,21 @@
           return;
         }
 
+        const ttlValue = Number(ttlSelect.value);
+        const ttl = [0, 15, 30].includes(ttlValue) ? ttlValue : 0;
         const ts = Date.now();
-        const packet = { t: "MSG", sid: session.sessionId, text, ts };
+        const packet = { t: "MSG", sid: session.sessionId, text, ts, ttl };
         if (encoder.encode(JSON.stringify(packet)).length > PACKET_SIZE - 2) {
           showToast("Message too large after encoding");
           return;
         }
 
-        appendMessage(text, "out", ts);
+        const outboxEntry = { text, ttl };
+        appendMessage(text, "out", ts, ttl, function () {
+          outboxEntry.text = "";
+          const queuedAt = session.outboxQueue.indexOf(outboxEntry);
+          if (queuedAt !== -1) session.outboxQueue.splice(queuedAt, 1);
+        });
         msgInput.value = "";
         msgInput.style.height = "36px";
         sendBtn.disabled = true;
@@ -3396,13 +3841,18 @@
             session.outboxQueue.shift();
             showToast("Outbox full — oldest message dropped");
           }
-          session.outboxQueue.push({ text });
+          session.outboxQueue.push(outboxEntry);
           sendHelloPacket();
         }
         msgInput.focus();
       }
 
       sendBtn.addEventListener("click", handleSendMessage);
+
+      ttlSelect.addEventListener("change", function () {
+        const ttlValue = Number(ttlSelect.value);
+        if (![0, 15, 30].includes(ttlValue)) ttlSelect.value = "0";
+      });
 
       msgInput.addEventListener("input", function () {
         msgInput.style.height = "36px";
@@ -3431,11 +3881,8 @@
         window.visualViewport.addEventListener("scroll", syncChatViewport);
       }
       window.addEventListener("resize", syncChatViewport);
-      document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") {
-          wakeNetworkAndPresence();
-        }
-      });
+      /* The visibilitychange wake listener is room-scoped and is attached by
+         attachVisibilityWake() only after a room becomes active. */
       window.addEventListener("focus", wakeNetworkAndPresence);
       window.addEventListener("pageshow", wakeNetworkAndPresence);
       window.addEventListener("online", wakeNetworkAndPresence);
@@ -3465,8 +3912,11 @@
         wipeUrlFragment();
       });
 
-      /* Initialize Icons & Auto-Join if URL contains #token */
+      /* Initialize Icons & Live Integrity Check */
       initBrandIcons();
+      initLiveSha256();
+
+      /* Auto-Join if URL contains #token */
       try {
         const fragment = window.location.hash;
         if (fragment && fragment.length > 10 && fragment.length <= 100) {

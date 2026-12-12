@@ -1,9 +1,9 @@
-# offroom — Phase 3 Security Audit & Certification Report
+# offroom v1.1.0 — Phase 3 Security Audit & Certification Report
 
-**Date:** 2026-12-08  
+**Date:** 2026-12-12 (v1.1.0 revision of the 2026-12-08 audit)  
 **Scope:** `/home/id-close/Desktop/offroom/index.html` (single-file E2EE RAM chat)  
-**Artifact:** 3,594 lines, 130,106 bytes  
-**SHA-256:** `15238b380feb18b98a66f3b64819499d0ac23ded0483a73a882f8c38fec9b957`
+**Artifact:** 3,933 lines, 145,704 bytes  
+**SHA-256:** `cfd16179a4ed90fe7ded645930edbfd4d2be22ea9f81d203e8a53d9068be903c`
 
 ---
 
@@ -14,12 +14,14 @@
 | Audited attack surfaces remediated | **8 / 8** |
 | Adversarial protocol checks | **28 passed, 0 failed** |
 | Browser CSP / Trusted Types smoke test | **Passed** — no CSP or Trusted Types console violations |
+| v1.1.0 post-release audit findings remediated | **6 / 6** |
+| Final lifecycle re-entrancy guard | **PATCHED** |
 | Known high/critical findings remaining in reviewed scope | **None** |
 | Third-party certification | **No** — this is an engineering audit, not an external certification |
 
-All findings from the eight-point audit are remediated in the reviewed artifact. The final two follow-up findings — stale relay-socket callback ownership and exceptional-path `decryptPacket()` buffer zeroization — are remediated and covered by §2.11. The final adversarial suite ran against the exact inline protocol logic extracted from `index.html` and passed 28/28 assertions. The temporary harness `pentest_offroom.mjs` was deleted after the run; the captured output is reproduced verbatim in §3.
+All findings from the eight-point audit are remediated in the reviewed artifact. The final two follow-up findings — stale relay-socket callback ownership and exceptional-path `decryptPacket()` buffer zeroization — are remediated and covered by §2.11. The four v1.1.0 post-release audit findings — optional `MSG` `ttl`, non-enumerated `MSG` `ttl` values, detached-DOM plaintext retention, and deferred plaintext/key wipe on destroy — are remediated and covered by §2.13. The final two release-blocking lifecycle findings — permanent tab-wake `visibilitychange` listener registration and uncentralized room-owned timer cleanup — are remediated and covered by §2.14. The final cleanup pass removes the last deferred timer: `performWipe()` now calls `closeTransports()` synchronously immediately after `clearAllRoomTimers()`, so no timeout is scheduled after the registry clear on either manual `Destroy` or incoming `BURN`. The final lifecycle guard moves the non-immediate `session.destroying` check to the top of `destroyRoom()`, before any room invalidation or teardown side effect; repeated non-immediate destroys are no-ops during an in-flight graceful `BURN` drain, while immediate `BURN`/pagehide teardown still proceeds (§2.15). The final adversarial suite ran against the exact inline protocol logic extracted from `index.html` and passed 28/28 assertions. The temporary harness `pentest_offroom.mjs` was deleted after the run; the captured output is reproduced verbatim in §3.
 
-This attestation is bound to the SHA-256 above. Any edit to `index.html` invalidates both this report and the CSP hashes.
+This attestation is bound to the SHA-256 above. Any edit to `index.html` invalidates both this report and the CSP hashes. Version 1.1.0 adds the zero-trace controls documented in §2.12; their integration regression results are recorded there, while the historical protocol counts below remain bound to the revisions noted in §3.
 
 ---
 
@@ -80,7 +82,7 @@ This attestation is bound to the SHA-256 above. Any edit to `index.html` invalid
 
 **Controls added:**
 - **Zero untrusted `innerHTML` usage**. Messages, typing indicator, headers, timestamps, toast, and source viewer use `createElement`, `textContent`, and explicit child removal.
-- `clearMessageDom()` removes nodes with `removeChild`; no `messagesContainer.innerHTML = ""`.
+- `clearMessageDom()` blanks every node’s `textContent` before `removeChild`, so detached message nodes do not retain plaintext; no `messagesContainer.innerHTML` usage.
 - `safeJsonParse` clones into null-prototype objects and rejects `__proto__`, `prototype`, and `constructor` at every depth.
 - Decoded packet objects are validated against an exact field allowlist and exact types/lengths.
 - Source viewer uses a pristine page-load HTML string captured before any room data exists; it does not serialize the live chat DOM.
@@ -95,6 +97,7 @@ This attestation is bound to the SHA-256 above. Any edit to `index.html` invalid
 
 **Controls added:**
 - Synchronous `performWipe()` path used by `destroyRoom(..., true)`, `pagehide`, and `beforeunload`.
+- `destroyRoom()` clears message DOM, composer, and outbox plaintext immediately on entry. For the graceful self-destroy path, `zeroizeSessionSecrets()` wipes key material immediately after the `BURN` packet is encrypted and dispatched, before the best-effort relay flush wait.
 - Zeroizes: room secret, bootstrap AES key, send/receive chain keys, ECDH public raw bytes, relay private key, and every cached skipped message key.
 - Clears all bounded maps/sets: `seenEventIds`, `seenNonces`, `inflightNonces`, `sentAckNonces`, `controlRates`, `skippedMsgKeys`.
 - Clears message DOM, typing indicator, input value, input height, source viewer, timers, reconnect timers, and relay/socket references; closes sockets and the BroadcastChannel.
@@ -135,16 +138,16 @@ This attestation is bound to the SHA-256 above. Any edit to `index.html` invalid
 ### 2.8 Policy / edge hardening — **PATCHED**
 
 **Controls added in `index.html`:**
-- Meta CSP: `default-src 'none'`, hashed `script-src` and `style-src`, `img-src 'self' data:`, the 18 relay `connect-src` origins, `base-uri 'none'`, `form-action 'none'`, `object-src 'none'`, `frame-src 'none'`, `worker-src 'none'`, Trusted Types enforced.
+- Meta CSP: `default-src 'none'`, hashed `script-src` and `style-src`, `img-src 'self' data:`, `connect-src 'self'` plus the 18 relay origins, `base-uri 'none'`, `form-action 'none'`, `object-src 'none'`, `frame-src 'none'`, `worker-src 'none'`, Trusted Types enforced.
 - `referrer` meta is `no-referrer`.
-- No external scripts, fonts, images (other than the local logo), or network APIs beyond the relay WebSockets.
+- No external scripts, fonts, images (other than the local logo), or network APIs beyond the relay WebSockets and the same-origin document fetch used by the live integrity verifier.
 - No inline event-handler attributes and no inline `style` attributes in the HTML; CSSOM style changes are used instead, so the style hash is sufficient.
 
 **Current hashes:**
-- Script: `sha256-OokqtvVb+jwcz2p74GvjHjavkiCIUmDVSgDkPbUA8hU=`
-- Style: `sha256-+CLjNkj08FP50nn3t6tP0U6W2oWQLnQ/xIalrjr8zlc=`
+- Script: `sha256-ZLwwtP31AWhusnJeBpUTP+HKCe3FT8OmHtr2K7bcPOE=`
+- Style: `sha256-Jng3ziMrHCKLEAoPcdeCk9NDmuTrb0Z4UQj01Z+5EYU=`
 
-**Browser verification:** local Chromium loaded the file with CSP active; the script ran (chat mode entered), the stylesheet applied (`rgb(0, 160, 130)`), destroy wiped the room, and there were no CSP / Trusted Types console errors. A relay returned 503, which is an external relay availability error, not a policy violation.
+**Browser verification:** local Chromium loaded the current v1.1.0 file with CSP active; the script ran (chat mode entered), the stylesheet applied (`rgb(0, 160, 130)`), the live verifier matched `sha256sum index.html`, destroy wiped the room, and there were no CSP / Trusted Types console errors. A relay returned 503, which is an external relay availability error, not a policy violation.
 
 ### 2.9 Post-remediation lifecycle / handshake / skipped-key cleanup (M1, L1, H1) — **PATCHED**
 
@@ -212,6 +215,84 @@ This attestation is bound to the SHA-256 above. Any edit to `index.html` invalid
 
 `node --check` on the extracted script passed and the regenerated CSP script hash matches the meta policy. The temporary harness was deleted after the run.
 
+### 2.12 v1.1.0 zero-trace feature additions — **IMPLEMENTED & REGRESSION-TESTED**
+
+**Live `index.html` SHA-256 verifier:**
+- The landing page fetches its own document bytes with `fetch(window.location.href, { cache: 'no-store', credentials: 'omit' })`, hashes the raw `ArrayBuffer` with `crypto.subtle.digest('SHA-256', ...)`, and renders the lowercase 64-character digest with `textContent` above the footer disclaimer.
+- The verifier requires `connect-src 'self'`; both the meta and edge CSPs include it. On `file://` the line fails closed to `Live SHA-256: serve over HTTP(S) to verify`.
+- The line remains static. A click copies only the hex digest and invokes the shared green toast with `SHA-256 copied!`; there is no inline suffix or automatic clipboard write.
+
+**4-digit ECDH safety PIN:**
+- After the P-256 shared secret is derived and before `deriveRootAndChainKeys()` zeroizes it, SHA-256 is computed over the shared-secret bytes. `DataView(hash).getUint32(0) % 10000` is rendered as a zero-padded `PIN: 0000`.
+- Both peers display the PIN only after the handshake commits; it is session-only and cleared from state and DOM by `Destroy`/wipe. Users must compare it out of band. A mismatch indicates independent ECDH exchanges, i.e. a possible MITM.
+
+**Auto-wipe ephemeral messages (`15s` / `30s`):**
+- The composer offers `Off`, `15s`, and `30s`. Every outbound `MSG` packet explicitly carries `ttl`; `validatePacketData()` requires `ttl` on every inbound `MSG` and accepts only the exact numeric values `0`, `15`, or `30`. Missing, negative, oversized, fractional, string, `null`, and `NaN` values fail closed.
+- Each TTL message displays a badge that decrements every 1000 ms from its initial value to `1s`. On expiry, the text is scrubbed from the sender outbox where applicable and the DOM node is removed on both peers.
+- All countdown intervals and wipe timeouts are registered in the centralized `roomIntervals` / `roomTimeouts` Sets. Expiry clears its own handles; `Destroy`/`performWipe()` clears every active handle before wiping the message DOM.
+
+**Encrypted tab visibility alerts (`visibilitychange`):**
+- Both `visibilitychange` listeners exist only while a session is active and are detached on destroy/wipe: the handshake-scoped presence listener and the room-scoped tab-return wake listener. `document.hidden` changes are debounced by 300 ms and sent as `{ type: "presence", state: "away" | "active" }` through the same fixed-size-padded AES-256-GCM ratchet pipeline as chat packets.
+- Incoming presence packets use a dedicated schema validator, are rate-limited, and are deduplicated by state before rendering `Peer left the screen` / `Peer is back`. Relays see only padded ciphertext and timing; the app performs no server-side or plaintext presence logging.
+
+**Explicit-only clipboard access:**
+- Room creation/entry performs no clipboard write and shows no copy toast. `navigator.clipboard.writeText()` is reachable only from the `Copy Link` button (`Link copied!`) and the `Live SHA-256` line (`SHA-256 copied!`), with the existing textarea fallback when clipboard permission is denied.
+
+**Evidence (v1.1.0 regression):** A headless Chromium two-peer test entered the same room and confirmed both peers derived the same PIN and that the live verifier matched `sha256sum index.html`. It observed `15s → 14s` countdowns on both sides, automatic DOM removal and timer-set cleanup on expiry, deduplicated `Peer left the screen` / `Peer is back` notices, and confirmed `Destroy` cleared the PIN, message DOM, wipe timeouts, and countdown intervals. Clipboard instrumentation recorded zero writes on room entry; explicit `Copy Link` and `Live SHA-256` clicks produced `Link copied!` and `SHA-256 copied!` respectively. No page or CSP errors occurred. The historical adversarial protocol results in §3 remain the baseline for the unchanged cryptographic paths.
+
+### 2.13 v1.1.0 post-release audit remediation — **4 / 4 PATCHED**
+
+**Finding 1 — optional `MSG.ttl`:**
+- `PACKET_FIELDS.MSG` already listed `ttl`, but `validatePacketData()` subtracted it from the required field count, so a `MSG` without `ttl` passed schema validation.
+- The required field count is now `allowed.length`; only `HELLO_ACK.replyNonce` remains optional. Any `MSG` missing `ttl` is rejected.
+
+**Finding 2 — non-enumerated `MSG.ttl` values:**
+- The previous check required only an integer, so `-1`, `1000`, and other out-of-domain numbers were accepted and later silently coerced to `0` at render time.
+- `validatePacketData()` now requires `typeof data.ttl === "number"` and `[0, 15, 30].includes(data.ttl)`. The receive path uses the validated value directly; no silent default remains.
+
+**Finding 3 — detached-DOM plaintext retention:**
+- `clearMessageDom()` previously removed message nodes without clearing their text, leaving plaintext in detached DOM nodes until garbage collection.
+- Every node’s `textContent` is now set to `""` before `removeChild`, and the container is emptied node by node.
+
+**Finding 4 — deferred plaintext/key wipe in `destroyRoom()`:**
+- The graceful self-destroy path could keep plaintext DOM, composer text, outbox copies, and all session keys live while awaiting `BURN` dispatch and up to 800 ms of relay socket flushing.
+- `destroyRoom()` now clears message DOM, typing indicator, composer, and outbox plaintext immediately on entry. Once the `BURN` packet is encrypted and dispatched, `zeroizeSessionSecrets()` zeroizes the room secret, bootstrap key, send/receive chain keys, ECDH public bytes, relay private key, skipped keys, and key references before the flush wait. `performWipe()` reuses the same helper.
+
+**Evidence (post-release remediation revision):** A targeted Node `v20.20.2` VM harness extracted the exact inline script and passed 26/26 checks: TTL `0`/`15`/`30` accepted and missing, `-1`, `1000`, `1.5`, string, `null`, and `NaN` rejected; detached nodes blanked before removal; immediate destroy zeroized every key buffer, skipped key, outbox copy, DOM node, and composer value; and the graceful `BURN` path zeroized keys before the first relay-flush check. `node --check` on the extracted script passed, the CSP script hash was regenerated, and `sha256sum index.html` matches the artifact digest at the top of this report. A headless Chromium load with the regenerated meta CSP displayed the matching live SHA-256 and produced no CSP or Trusted Types violations. The temporary harness was deleted after the run.
+
+### 2.14 Final release-blocking lifecycle remediations — **2 / 2 PATCHED**
+
+**Finding 1 — permanently attached tab-wake `visibilitychange` listener:**
+- The global page-load listener that called `wakeNetworkAndPresence()` on visibility changes is now the named `handleVisibilityWake()` function.
+- `attachVisibilityWake()` is invoked only after `enterRoom()` commits an active session. It is never registered at page load.
+- `destroyRoom()` and `performWipe()` both call `detachPresenceListener()` and then explicitly `document.removeEventListener("visibilitychange", handleVisibilityWake)`, resetting `session.presenceListenerAttached` and `session.visibilityWakeAttached`.
+- Both `visibilitychange` listeners — the handshake-scoped presence listener and the room-scoped wake listener — are therefore absent whenever no room is active.
+
+**Finding 2 — uncentralized room-owned timers:**
+- Added a single registry (`roomTimeouts`, `roomIntervals`) and helper functions `setRoomTimeout()`, `clearRoomTimeout()`, `setRoomInterval()`, `clearRoomInterval()`, and `clearAllRoomTimers()`.
+- Every room-owned timer now routes through it: the 250 ms relay `onopen` `sendPresencePacket()` timeout; TTL wipe timeouts and second-by-second countdown intervals; HELLO, PING, and presence intervals; peer-typing and presence-debounce timeouts; relay reconnect timers; the outbox-drain timeout; and the 3 s Destroy confirmation timeout.
+- `destroyRoom()` clears the registry immediately on entry. `performWipe()` calls `clearAllRoomTimers()` and then invokes `closeTransports()` synchronously in the same call stack, closing relay sockets and the `BroadcastChannel` without scheduling any follow-up timeout.
+- The former `deferClose` parameter and 50 ms `setRoomTimeout(closeTransports, 50)` are removed. `performWipe()` therefore leaves `roomTimeouts.size === 0` and `roomIntervals.size === 0` immediately on completion of every destruction path: manual `Destroy` after the `BURN` drain, incoming `BURN` self-destruction, and room teardown.
+- TTL/UI behavior is unchanged: 15 s/30 s countdowns still update every second, expiry still blanks and removes the DOM node, and Destroy still clears pending room timers synchronously.
+
+**Evidence (final lifecycle revision):** `node --check` passed on the extracted script. A headless Chromium `158.0.8127.88` two-peer test (same-origin `BroadcastChannel` handshake, exact application script plus test-only recorder hooks; relay sockets mocked only to observe the `onopen` path) confirmed:
+- both `visibilitychange` listeners were registered during the active session (2) and both were removed by Destroy (0);
+- a 30 s TTL message registered exactly one wipe timeout and one countdown interval through the central registry;
+- the relay `onopen` 250 ms presence timer was observed as a registered `setRoomTimeout()` callback;
+- at the exact return of `performWipe()` on both the manual `Destroy` (`reason: "self"`) and incoming encrypted `BURN` (`reason: "peer"`) paths, `roomTimeouts.size === 0`, `roomIntervals.size === 0`, and `document` had 0 `visibilitychange` listeners; there is no post-wipe transport-close timeout to drain;
+- `session.visibilityWakeAttached` and `session.presenceListenerAttached` were both false after destroy, the message DOM count was 0, the URL fragment was cleared, and there were no CSP or Trusted Types violations.
+
+The temporary harness was deleted after the run. The §2.13 TTL/DOM/zeroization checks remain valid because the final change only removes the deferred transport-close timer and calls `closeTransports()` synchronously; plaintext/key zeroization order and the `BURN` drain behavior are unchanged.
+
+### 2.15 Final lifecycle re-entrancy guard — **PATCHED**
+
+**Finding — re-entrant non-immediate `destroyRoom()` during the graceful `BURN` drain:**
+- The `session.destroying` check previously sat after `invalidateRoomInit()`, listener detachment, `clearAllRoomTimers()`, and DOM/outbox scrubbing, so a repeated non-immediate destroy request could run those teardown steps again while the first graceful destroy was awaiting the `BURN` relay flush.
+- `destroyRoom()` now starts with `if (session.destroying && !immediate) return;`, before every invalidation and side effect. A repeated non-immediate request is a complete no-op during an in-flight graceful destroy.
+- The guard is deliberately bypassed for immediate teardown, so incoming encrypted `BURN` and pagehide still reach `performWipe()` and the synchronous `closeTransports()` cleanup.
+
+**Evidence (final lifecycle guard revision):** `node --check` passed on the extracted script, and the regenerated script hash matches both the meta and edge CSP policies. A headless Chromium `158.0.8127.88` two-peer `BroadcastChannel` test held the graceful relay flush open with a delayed socket buffer, then issued a second non-immediate `destroyRoom()` during the drain. The room-init epoch, centralized timer registry, and `clearAllRoomTimers()` call count were unchanged by the second request; the pending flush then completed normally. The peer's incoming encrypted `BURN` still destroyed immediately, and at the exact return of `performWipe()` both paths reported `roomTimeouts.size === 0`, `roomIntervals.size === 0`, and 0 `visibilitychange` listeners. The temporary harness was deleted after the run.
+
 ---
 
 ## 3. Final adversarial test output (exact)
@@ -258,7 +339,7 @@ summary: 28 passed, 0 failed, 28 total
 
 **Post-hardening follow-up:** the eight findings from the subsequent external cryptography review were applied to this artifact: 20,000-step ratchet recovery with newest-64 skipped-key retention, outbox flush on PING with fresh send-time timestamps (`MAX_OUTBOX = 25`), ACK-only peer locking, ECDH keypair disposal after lock, a random relay signing seed, authenticated-only global rate limiting, socket/IME/hashchange/framing hardening, and regenerated CSP hashes. A temporary `verify_offroom.cjs` harness passed 24/24 checks for those changes and was deleted.
 
-**M1/L1/H1 revision note:** the 28/28 output above was captured on the pre-M1/L1 artifact. M1/L1 changed room-init cancellation and skipped-key cleanup paths; the M1/L1 revision passed the 34/34 targeted checks described in §2.9. The H1/L1 handshake revision additionally passed 8/8 targeted async-handshake/`stepChainKey` checks. The room-ownership revision passed the additional 10/10 async ratchet/decryption/broadcast checks (7 isolation cases plus 3 normal-path controls) described in §2.10. The current socket-ownership / exceptional-path-zeroization revision passes the additional 31/31 checks described in §2.11. The artifact size and SHA-256 at the top of this report refer to the current revision.
+**M1/L1/H1 revision note:** the 28/28 output above was captured on the pre-M1/L1 artifact. M1/L1 changed room-init cancellation and skipped-key cleanup paths; the M1/L1 revision passed the 34/34 targeted checks described in §2.9. The H1/L1 handshake revision additionally passed 8/8 targeted async-handshake/`stepChainKey` checks. The room-ownership revision passed the additional 10/10 async ratchet/decryption/broadcast checks (7 isolation cases plus 3 normal-path controls) described in §2.10. The current socket-ownership / exceptional-path-zeroization revision passes the additional 31/31 checks described in §2.11. The v1.1.0 additive features were separately regression-tested as described in §2.12 and do not alter these protocol counts. The post-release v1.1.0 audit remediation passes the additional 26/26 targeted TTL/DOM/zeroization checks described in §2.13, and the final lifecycle revision — including the synchronous `closeTransports()` cleanup — passes the 2/2 listener/timer-teardown checks described in §2.14. The final lifecycle guard revision passes the re-entrancy no-op and synchronous-wipe checks described in §2.15. The artifact size and SHA-256 at the top of this report refer to the current final v1.1.0 revision.
 
 ---
 
@@ -268,7 +349,7 @@ The meta CSP cannot enforce `frame-ancestors`. Set the following at the edge as 
 
 ```text
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-OokqtvVb+jwcz2p74GvjHjavkiCIUmDVSgDkPbUA8hU='; style-src 'sha256-+CLjNkj08FP50nn3t6tP0U6W2oWQLnQ/xIalrjr8zlc='; img-src 'self' data:; connect-src wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'; trusted-types 'none'; require-trusted-types-for 'script';
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-ZLwwtP31AWhusnJeBpUTP+HKCe3FT8OmHtr2K7bcPOE='; style-src 'sha256-Jng3ziMrHCKLEAoPcdeCk9NDmuTrb0Z4UQj01Z+5EYU='; img-src 'self' data:; connect-src 'self' wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'; trusted-types 'none'; require-trusted-types-for 'script';
   X-Content-Type-Options: nosniff
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
   Referrer-Policy: no-referrer
@@ -320,7 +401,7 @@ The CSP hashes are exact byte hashes of the inline `<script>` and `<style>` bloc
 
 ### What is **not** guaranteed
 
-1. **Token possession is membership.** Anyone who obtains the invite token can join and race for the peer slot. The lock prevents a *third* peer from reading after the pair is established, but the first valid token holder can occupy the slot. There is no identity authentication, account, invitation allowlist, or out-of-band fingerprint comparison. Share the token only over a trusted channel.
+1. **Token possession is membership.** Anyone who obtains the invite token can join and race for the peer slot. The lock prevents a *third* peer from reading after the pair is established, but the first valid token holder can occupy the slot. There is no identity authentication, account, invitation allowlist, or cryptographic identity binding; the §2.12 safety PIN is only a 4-digit out-of-band comparison aid. Share the token only over a trusted channel.
 2. **A token-holding attacker can deny service.** They can win the lock, flood relays, or drop traffic. The targeted `LOCKED` and rate limits reduce amplification, not network-level DoS.
 3. **Relay metadata is visible.** Relays and network observers see event pubkeys, kind, timestamps, the `#p` room tag, ciphertext sizes (fixed), connection IPs, and traffic timing. The room tag is stable for the room, so events can be correlated. The design is not metadata-private.
 4. **RAM-only is best-effort, not physical erasure.** JavaScript strings are immutable and may be copied by the engine; `CryptoKey` handles cannot be explicitly zeroized (references are dropped); the browser, OS, swap, hibernation files, crash dumps, DevTools, and extensions may retain data. Typed-array zeroization reduces, but does not eliminate, residual copies.
@@ -330,13 +411,20 @@ The CSP hashes are exact byte hashes of the inline `<script>` and `<style>` bloc
 8. **No formal verification or third-party audit.** The protocol was reviewed manually and exercised with a Node VM harness plus a local Chromium smoke test. It was not tested against live relays with two independent browsers/networks, nor was the cryptographic construction formally verified. The BIP-340 and P-256 implementations are pure JavaScript and are not constant-time.
 9. **BURN is best-effort.** `beforeunload`/`pagehide` cannot guarantee network delivery; the immediate wipe path intentionally prioritizes local key destruction over notifying the peer. The peer will eventually see the session as offline.
 10. **The source viewer is not a security boundary.** It displays a pristine page-load snapshot as text. It is not a signed build attestation; users must obtain `index.html` from a trusted source and verify its SHA-256 independently.
+11. **The live verifier is not an independent trust anchor.** It proves that the document bytes served over the current connection hash to the displayed value. A compromised origin, an active MITM that also controls the displayed checksum, or a malicious browser extension could present a different app with a matching hash; compare the value against the published release checksum over a trusted channel.
+12. **The 4-digit PIN is a comparison aid, not authentication.** It has only 10,000 possible values, so a MITM collision is possible (1 in 10,000 per session), and it only helps when both users actually compare it out of band. It does not replace room-token secrecy or transport security.
+13. **TTL deletion is local and best-effort.** Each peer deletes its own DOM and RAM copy when its local timer fires. Background-tab timer throttling, a crashed or frozen tab, or a modified client can delay or prevent that peer’s deletion; the sender cannot prove remote erasure. JavaScript engine copies and OS/swap artifacts may persist as described in item 4.
+14. **Presence alerts reveal local tab activity to the peer and timing to relays.** Presence payloads are encrypted, but the fact and timing of `visibilitychange` packets remain observable metadata; hiding the tab does not disconnect the room.
+15. **Explicit clipboard access reduces surprise writes, not clipboard persistence.** After an explicit copy, the room URL or digest remains in the OS clipboard and clipboard history until overwritten or cleared.
 
 ---
 
 ## 6. Certification statement
 
-Within the reviewed scope — the single-file application at the SHA-256 above, its inline protocol logic, DOM rendering, key lifecycle, and the tested handshake/ratchet paths — all eight audited attack surfaces are remediated. The final adversarial suite reports **28/28 PASS, 0 FAIL** on the pre-M1/L1 revision; the M1/L1 revision passed **34/34 targeted lifecycle/cleanup/CSP checks**, the H1/L1 handshake revision passed the additional **8/8 targeted async-handshake/`stepChainKey` checks** in §2.9, the room-ownership revision passed the additional **10/10 async ratchet/decryption/broadcast checks** (7 isolation cases plus 3 normal-path controls) in §2.10, and the current socket-ownership / exceptional-path-zeroization revision passes the additional **31/31 checks** in §2.11. No known high/critical exploitable finding remains in that scope.
+Within the reviewed scope — the single-file application at the SHA-256 above, its inline protocol logic, DOM rendering, key lifecycle, and the tested handshake/ratchet paths — all eight audited attack surfaces are remediated. The final adversarial suite reports **28/28 PASS, 0 FAIL** on the pre-M1/L1 revision; the M1/L1 revision passed **34/34 targeted lifecycle/cleanup/CSP checks**, the H1/L1 handshake revision passed the additional **8/8 targeted async-handshake/`stepChainKey` checks** in §2.9, the room-ownership revision passed the additional **10/10 async ratchet/decryption/broadcast checks** (7 isolation cases plus 3 normal-path controls) in §2.10, the socket-ownership / exceptional-path-zeroization revision passes the additional **31/31 checks** in §2.11, the post-release v1.1.0 audit remediation passes the additional **26/26 targeted TTL/DOM/zeroization checks** in §2.13, the final lifecycle revision — including the synchronous `closeTransports()` cleanup — passes the **2/2 listener/timer-teardown checks** in §2.14, and the final lifecycle guard revision passes the **re-entrancy no-op and synchronous-wipe checks** in §2.15. No known high/critical exploitable finding remains in that scope.
+
+The v1.1.0 additive-feature revision passed the browser regression checks in §2.12 for the live verifier, safety PIN, TTL countdown/cleanup, encrypted presence notices, and explicit-only clipboard behavior. The final lifecycle revision additionally passed the headless-Chromium two-listener removal and centralized-timer cleanup checks in §2.14, and the final lifecycle guard revision passed the delayed-drain re-entrancy no-op and synchronous-wipe checks in §2.15. Those checks cover integration behavior; the protocol counts above remain the baseline captured on the earlier revisions described in §3.
 
 This is an **engineering attestation**, not a warranty, a formal cryptographic proof, or a third-party certification. It does not cover the relays, the user’s device, browser extensions, Cloudflare configuration drift, or future edits. Re-run the audit and regenerate the CSP hashes whenever `index.html` changes.
 
-**Reviewed artifact:** `15238b380feb18b98a66f3b64819499d0ac23ded0483a73a882f8c38fec9b957`
+**Reviewed artifact:** `cfd16179a4ed90fe7ded645930edbfd4d2be22ea9f81d203e8a53d9068be903c`
