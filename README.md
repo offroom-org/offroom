@@ -2,7 +2,7 @@
   <img src="./offroom-logo.png" alt="offroom logo" width="96" />
 </p>
 
-<h1 align="center">[ offroom ] v1.1.0</h1>
+<h1 align="center">[ offroom ] v1.2.0</h1>
 
 <p align="center">
   <strong>Zero-trace, end-to-end encrypted chat rooms that live strictly in RAM.</strong><br/>
@@ -23,7 +23,16 @@ Most "private" messaging apps still require phone numbers, accounts, or central 
 
 Every chat room is ephemeral: cryptographic keys and messages exist exclusively in volatile browser memory (**RAM**) and are permanently wiped the moment you close or destroy the session.
 
-## v1.1.0 Zero-Trace Features
+## v1.2.0 Zero-Trace Features
+
+### Mobile-first interface polish
+
+* **Segmented Self-Destruct Pill (`Off | 15s | 30s`):** The native `<select>` dialog is gone. An inline `role="radiogroup"` with three `role="radio"` pills sits directly above the composer, uses the warm Amber & Paper palette, and supports arrow-key navigation. It can only produce the audited numeric TTL values `0`, `15`, or `30`.
+* **Left-Aligned Room Header:** The `[ offroom ]` wordmark sits above the connection badge (`● Connected • E2EE`) and 4-digit verification PIN; the tabular-numeral capsule is aligned to the left edge beneath the wordmark, while `Copy Link` and `Destroy` stay right-aligned with equal 38–40 px heights at 360–430 px and desktop widths. The home version pill is bottom-grounded against the wordmark rather than vertically centered.
+* **Directional Chat Bubbles:** Outgoing messages are amber-tinted, right-aligned, and use a `14px 14px 4px 14px` radius. Incoming messages are parchment-toned, left-aligned, and use `14px 14px 14px 4px`. Bubbles cap at 82% width on mobile and 72% on desktop, with anywhere wrapping for long unbroken strings. Presence notices render as centered pill dividers.
+* **Mobile Composer Dock:** The composer has a subtle top border, a clear green focus ring, 10 px input/Send radii, and `env(safe-area-inset-bottom)` padding. Home cards share the same refined spacing, type hierarchy, and radii.
+
+### Privacy and lifecycle guarantees
 
 * **Live `index.html` SHA-256 Verifier:** The landing page fetches its own raw HTML bytes into RAM with `cache: 'no-store'` and displays the SHA-256 above the footer. Compare it with the published checksum below; clicking the line copies only the 64-character digest and shows `SHA-256 copied!`.
 * **4-Digit ECDH Safety PIN:** After the **ECDH P-256** handshake, both peers derive the same 4-digit code via **SHA-256** over the shared secret. Compare it out of band to detect man-in-the-middle tampering; mismatched PINs mean the peers are not talking directly.
@@ -46,13 +55,13 @@ Every chat room is ephemeral: cryptographic keys and messages exist exclusively 
 `offroom` is shipped as a self-contained single HTML file (`index.html`) so anyone can inspect every line of cryptographic and network logic directly:
 
 1. **Inspect the Source:** Read `index.html` and review the cryptographic primitives and network handlers.
-2. **Verify Release Integrity:** Compare the live `Live SHA-256` value shown above the footer (or a local `sha256sum index.html`) against the official [`v1.1.0` Release](https://github.com/offroom-org/offroom/releases) checksum:
+2. **Verify Release Integrity:** Compare the live `Live SHA-256` value shown above the footer (or a local `sha256sum index.html`) against the official [`v1.2.0` Release](https://github.com/offroom-org/offroom/releases) checksum:
 
    ```text
-   cfd16179a4ed90fe7ded645930edbfd4d2be22ea9f81d203e8a53d9068be903c
+   2f62ad33f1e2d8db7045313b2b6fd2a451bacf3d2fca20d66a57be43310fdf25
    ```
 
-   Click the verifier line to copy the digest (`SHA-256 copied!`), then compare it with the published release checksum.
+   Artifact: **4,369 lines, 158,793 bytes** (UTF-8, single file). Click the verifier line to copy the digest (`SHA-256 copied!`), then compare it with the published release checksum.
 
 3. **Self-Host Anywhere:** Download `index.html` and open it locally in any modern browser or deploy it to your own static host.
 
