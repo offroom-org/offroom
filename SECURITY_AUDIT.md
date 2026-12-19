@@ -1,6 +1,6 @@
 # offroom security notes
 
-> Part I records the v1.2.0 review dated 2026-12-13. It describes the superseded 4,369-line, 158,793-byte artifact (SHA-256 `2f62ad33...`), including its 4-digit PIN, symmetric-chain ratchet, 2,077/2,085-byte wire formats, and CSP hashes. Those details do not apply to v2.0.0. Part II records v2.0.0 changes, checks, hashes, and limitations. Neither review was performed by a third party.
+> Part I records the v1.2.0 review dated 2026-12-13. It describes the superseded 4,369-line, 158,793-byte artifact (SHA-256 `2f62ad33...`), including its 4-digit PIN, symmetric-chain ratchet, 2,077/2,085-byte wire formats, and CSP hashes. Those details do not apply to v2.0.0 or v2.1.0. Part II records the v2.0.0 baseline; Part III records the v2.1.0 targeted changes and checks. Neither review was performed by a third party.
 
 ---
 
@@ -580,3 +580,41 @@ A temporary harness (not part of the repository) previously executed the inline 
 ### 4. Checks run for this package
 
 For the v2.0.0 artifact at SHA-256 `bc34c47416c1a022d166fd176a55b8109d1d9cf6621b751fc428f9e21024d3cd` (6,042 logical lines (6,041 newline characters), 222,176 bytes), this package run reproduced **6/6 tests** and a passing read-only CSP hash check. These checks cover SHA-256 known-answer vectors, one RFC 5869 HKDF vector, BIP-340 verification vector 0, safe JSON prototype-key rejection, invalid P-256 point rejection, and script/style hash synchronization. They do not reproduce the historical 45-test suite or the synthetic two-peer harness. Real two-browser/live-relay testing remains outstanding. These checks are not a third-party review or formal proof. They do not cover relay operation, hosting configuration, browsers, operating systems, extensions, Tor routing, or later edits.
+
+---
+
+## Part III — v2.1.0 targeted change review (2026-12-19)
+
+**Scope:** v2.1.0 changes to Presence semantics, Cover traffic lifecycle, cancellation, CSP hash maintenance, and focused regression tests. The v2.0.0 HTML and release archive are retained separately as the historical baseline.
+**Artifact:** `index.html`, 227,517 bytes, 6,157 logical lines; SHA-256 `5dfccbdac3abd944688c8b52df8b87c113fd09a86517624fda2842c3fc495fd0`.
+
+**CSP:** script `sha256-s1pIBNYDYv6t+XxVxekN5vKrLy4gYnGldcI/sWS92+4=`; style `sha256-AOuNIbekdmEQOLV6PjjxbZ9Xiyrm0pYTjsO2vDI9v+Q=` (both synchronized in the HTML meta policy and `_headers`).
+
+**Automated result:** 14 Node tests passed; CSP updater/checker and inline-script syntax check passed. No live two-browser test is claimed.
+
+### Findings in the v2.0.0 source
+
+1. **Presence incorrectly depended on receiver opt-in.** The inbound handler called `appendPresenceNotice()` only when the receiving device's `presenceEnabled` flag was true, and the display helper repeated the same gate. This prevented an enabled sender's activity from appearing to a peer whose own Presence setting was Off.
+2. **Presence sends could remain queued after Off.** Clearing the visibility debounce timer did not invalidate a packet already waiting on the serialized send queue.
+3. **Cover timer cancellation did not invalidate an in-flight asynchronous send.** Clearing the scheduled timeout alone did not prevent a queued cover encryption from dispatching after the setting changed or teardown began.
+
+### v2.1.0 changes
+
+- Presence is now a per-device outbound control. A sender with Presence On transmits its own focus/visibility away/active state. The receiver validates and rate-limits the packet, then renders it regardless of the receiver's local Presence setting.
+- Presence Off invalidates the current send generation, detaches `visibilitychange`/`blur`/`focus`, clears the debounce timeout, and rejects queued sends before encryption begins. A packet whose ratchet encryption has already started is dispatched atomically; suppressing it after the ratchet step commits would desynchronize the peer.
+- Cover On starts a per-device randomized timer loop without checking a peer-side preference. The loop can be enabled before confirmation, but real padded mode `0x02` packets are emitted only after the session ratchet is confirmed and only on the session channel.
+- Cover Off and Destroy invalidate the cover generation, stop the registered timeout synchronously, and check the generation before and after asynchronous cover encryption. Destroy performs this shutdown before the optional authenticated BURN and relay-drain wait.
+- The UI states that Presence controls sending this device's focus/visibility activity, that inbound peer notices remain visible while local Presence is Off, and that Cover traffic is device-local.
+- `scripts/build-csp.mjs --update` recomputes and writes the inline script/style hashes to both the meta CSP and `_headers`; `--check` remains read-only and checks selected CSP/source-sink constraints.
+
+### Verification scope and remaining work
+
+The v2.1.0 Node suite adds focused tests for generation invalidation, independent inbound Presence rendering, focus/visibility listener cleanup, local Cover scheduling, timer cancellation (including an already-dequeued stale callback), and Destroy shutdown ordering. The CSP updater/checker is run against the final bytes. These tests are not a complete protocol harness. Two independent real browsers over live relays are still required to verify cross-device Presence rendering in both directions, no new packets after Off under relay latency, actual padded cover frames at the expected randomized cadence, and zero further cover sends after Destroy during delayed encryption/relay delivery. Browser-specific visibility/pagehide behavior also remains unverified here.
+
+This targeted review is not a third-party audit, formal verification, or certification. Historical Parts I and II describe their named older artifacts and must not be read as findings on the v2.1.0 bytes.
+
+
+
+## v2.1.0 disclaimer
+
+The v2.1.0 change review records source-level findings and focused regression checks only. It is not an independent security audit or a guarantee of anonymity, availability, secure endpoints, or remote deletion. The project remains licensed under AGPL-3.0 and is provided without warranty; consult the repository license and threat model before deployment.

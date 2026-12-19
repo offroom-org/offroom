@@ -1,9 +1,7 @@
 <p align="center">
-  <img src="./offroom-logo.png" alt="offroom logo" width="96" />
 </p>
 
-
-<h1 align="center">[ offroom ] v2.0.0</h1>
+<h1 align="center">[ offroom ] v2.1.0</h1>
 
 <p align="center">
   <strong>End-to-end encrypted chat rooms in a single HTML file.</strong><br/>
@@ -24,7 +22,7 @@
 
 Network routing is not Tor-only: users may optionally choose Tor Browser or a VPN, but this client does not enforce Tor and this repository does not include an onion service. Keys, messages, and protocol state exist only in RAM. There is no `localStorage`, `sessionStorage`, cookie, IndexedDB, or analytics. The app makes no third-party runtime requests: scripts and styles are inline, the only non-inline asset reference is the same-origin favicon/social-preview image `./offroom-logo.png` declared in `<head>`, and the only network transports are the pinned relay WebSockets (plus a self-fetch of the document for the live hash when served over HTTP(S)).
 
-## v2.0.0 implementation
+## v2.1.0 implementation
 
 ### Double Ratchet with Header Encryption
 
@@ -44,7 +42,7 @@ Network routing is not Tor-only: users may optionally choose Tor Browser or a VP
 
 ### Privacy controls and messaging
 
-- **Privacy panel with opt-in controls, all off by default:** Cover traffic (mode `0x02` packets every 7–15 s after confirmation), Presence (encrypted away/active notices; when off, the client sends no presence notices and does not display the peer's notices), and Typing indicators.
+- **Privacy panel with independent local controls, all off by default:** Presence controls only whether this device sends its own encrypted focus/visibility away/active state. A peer receives and renders those notices regardless of its own Presence setting; turning local Presence Off immediately detaches the visibility/focus listeners, clears the debounce timer, and invalidates queued Presence sends. A Presence packet whose ratchet encryption has already started is allowed to finish dispatching; dropping a committed ratchet step would desynchronize the session. Cover traffic is a per-device setting: On starts a local 7–15 s scheduling loop without consulting the peer's Cover setting; actual padded mode `0x02` relay packets are emitted only after E2EE key confirmation. Off and Destroy cancel the local timer and invalidate queued/in-flight sends.
 - **Randomized 12–18 s liveness heartbeat**; the peer is marked `Peer offline` after 45 s without a valid ratchet packet from the locked peer.
 - **1,900 UTF-8 byte message limit.** The composer accepts up to 7,600 UTF-16 code units so multibyte text can be composed; a live byte counter appears only when fewer than 400 bytes remain and turns into an over-limit warning that disables Send. Escape-heavy payloads that still exceed the 2,046-byte encrypted body payload are refused before ratchet advance.
 - **Self-destruct timer (`Off | 15s | 30s`)** is local and best-effort: TTL is carried inside the encrypted payload, countdowns render on both sides, and expired messages are removed from DOM and RAM. TTL is not remote erasure.
@@ -80,9 +78,9 @@ The automated test suite extracts the core **from `index.html`** so it tests the
 Current release artifact:
 
 ```text
-SHA-256: bc34c47416c1a022d166fd176a55b8109d1d9cf6621b751fc428f9e21024d3cd
-Size:    222,176 bytes
-Lines:   6,042 logical lines (6,041 newline characters; no final newline)
+SHA-256: 5dfccbdac3abd944688c8b52df8b87c113fd09a86517624fda2842c3fc495fd0
+Size:    227,517 bytes
+Lines:   6,157 logical lines (6,156 newline characters; no final newline)
 ```
 
 ```sh
@@ -98,11 +96,11 @@ node --test tests/crypto-and-protocol.test.mjs
 node scripts/build-csp.mjs --check
 ```
 
-- The test file contains **6 Node tests**: SHA-256 known-answer vectors (empty input and `abc`), RFC 5869 HKDF-SHA-256 test case 1, BIP-340 official verification vector 0, safe JSON rejection of prototype-pollution keys, and rejection of an invalid P-256 public point. The 45-test adversarial protocol suite is not included or rerun here. These tests do not cover complete peer handshakes, relay behavior, browser UX, or all protocol state transitions.
-- `scripts/build-csp.mjs --check` recomputes the inline script and stylesheet SHA-256 hashes and verifies that each hash is present in both the HTML meta CSP and `_headers`, and that `_headers` retains `frame-ancestors 'none'` (which a meta policy cannot enforce). It is read-only and does not rewrite the application or headers.
+- The Node suite has **14 tests**: the six v2.0.0 cryptographic/input checks plus eight focused regressions for Presence generation invalidation, independent receiver rendering, debounce and focus/visibility listener cleanup, local Cover scheduling, cancellation of pending cover callbacks, fail-closed Destroy ordering, and ratchet-safe completion of an already-started send. It does not replace two-browser testing or exercise live relay delivery.
+- `scripts/build-csp.mjs --update` recomputes and writes the inline script/style hashes into the HTML meta CSP and `_headers`. `scripts/build-csp.mjs --check` then verifies exact synchronization and requires `frame-ancestors 'none'` in `_headers` (a meta policy cannot enforce it).
 - Current CSP hashes (identical in `<meta>` and `_headers`):
-  - script: `sha256-L+GTFoHKU3oAxfawhiAVh+0jYcBHvgxdmjYb3xVsz28=`
-  - style: `sha256-Fzx3j7nkdu8Obo7/ZXt48l6VIj/KDWcrukiuh+Pd2gg=`
+  - script: `sha256-s1pIBNYDYv6t+XxVxekN5vKrLy4gYnGldcI/sWS92+4=`
+  - style: `sha256-AOuNIbekdmEQOLV6PjjxbZ9Xiyrm0pYTjsO2vDI9v+Q=`
 
 ### 4. Compare the Safety Code out of band
 
@@ -114,31 +112,53 @@ Open `index.html` directly via `file://` (no server and no third-party requests;
 
 ### Testing limits
 
-The included tests cover six checks only. The historical 45-test suite and synthetic two-peer relay/DOM harness were not rerun against this package. Known limitations are listed in `THREAT_MODEL.md`: variable-time BigInt affine Schnorr arithmetic, best-effort JavaScript memory wiping, bearer-token membership, relay metadata and IP visibility, limits of the page-displayed hash, and no remote deletion. The repository contains no onion-service address or configuration, and the client does not detect or enforce Tor.
+The included suite contains 14 tests, including focused static/lifecycle regression checks. The historical 45-test suite and synthetic two-peer relay/DOM harness were not rerun against this package. Known limitations are listed in `THREAT_MODEL.md`: variable-time BigInt affine Schnorr arithmetic, best-effort JavaScript memory wiping, bearer-token membership, relay metadata and IP visibility, limits of the page-displayed hash, and no remote deletion. The repository contains no onion-service address or configuration, and the client does not detect or enforce Tor.
+
+
+### 6. Rebuild the release archive and checksums
+
+Run from the repository root (Node 20+ and the `zip`/`sha256sum` utilities are required):
+
+```sh
+node scripts/build-csp.mjs --update
+node scripts/build-csp.mjs --check
+node --test tests/crypto-and-protocol.test.mjs
+node --check scripts/build-csp.mjs
+node --check tests/crypto-and-protocol.test.mjs
+
+find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt
+cd ..
+rm -f offroom-v2.1.0-release.zip offroom-v2.1.0-release.zip.sha256
+zip -qr offroom-v2.1.0-release.zip offroom-v2.1.0
+sha256sum offroom-v2.1.0-release.zip > offroom-v2.1.0-release.zip.sha256
+unzip -t offroom-v2.1.0-release.zip
+sha256sum -c offroom-v2.1.0-release.zip.sha256
+```
 
 ## Project Structure
 
 ```text
 offroom/
-├── index.html                        # Shipped single-file v2.0.0 app (HTML + CSS + inline JS)
+├── index.html                        # Shipped single-file v2.1.0 app (HTML + CSS + inline JS)
 ├── _headers                          # Static-host headers: CSP, HSTS, COOP/CORP, no-store for /*, etc.
 ├── scripts/
-│   └── build-csp.mjs                 # CSP hash verifier
+│   └── build-csp.mjs                 # CSP hash updater and verifier
 ├── tests/
-│   └── crypto-and-protocol.test.mjs  # Six Node tests
+│   └── crypto-and-protocol.test.mjs  # Cryptographic and privacy-lifecycle regression tests
 ├── PROTOCOL.md                       # v2 wire format, key schedule, ratchet, lifecycle spec
 ├── THREAT_MODEL.md                   # Assets, adversaries, guarantees, residual limitations
-├── SECURITY_AUDIT.md                 # Historical v1.2.0 and v2.0.0 security notes
+├── SECURITY_AUDIT.md                 # Historical v1.2.0/v2.0.0 notes and v2.1.0 change review
 └── README.md
 ```
 
-`offroom-logo.png` is present at the repository root and used alongside `index.html`.
+`offroom-logo.png` was not included in the supplied source snapshot. The HTML retains its optional same-origin favicon/social-preview reference; add the project’s authentic logo asset beside `index.html` if one is available. No substitute image has been fabricated for this package.
 
 ## License
 
 License: GNU Affero General Public License v3.0 (AGPL-3.0).
 
-
 ## Disclaimer
 
-For lawful private communication only. Users are solely responsible for all content shared.
+This software is provided under the AGPL-3.0, without warranty of any kind, express or implied. It is not a guarantee of anonymity, availability, secure endpoints, or remote deletion. Review the threat model and deploy only if its limitations are acceptable.
+

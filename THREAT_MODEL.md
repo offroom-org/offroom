@@ -30,6 +30,8 @@
 - Transcript-bound key derivation, explicit confirmation flow, peer locking, and a Safety Code intended for out-of-band comparison.
 - Double Ratchet-style chain progression, header encryption, bounded skipped-key storage, packet authentication, and serialization of ratchet operations.
 - Fixed-size padded wire packets and strict message-size handling.
+- Independent Presence send controls: focus and visibility changes are observed through `blur`, `focus`, and `visibilitychange`. Local Off removes those listeners, clears its debounce timer, and invalidates queued sends. A ratchet packet whose encryption already started is dispatched atomically so the send chain is not advanced without delivery. Valid inbound notices are rendered regardless of the local toggle.
+- Per-device Cover traffic scheduling: local On starts a randomized 7–15 s timer loop without consulting the peer's setting. Actual padded mode `0x02` relay packets require an established E2EE session. Off and Destroy cancel the timer and invalidate queued/in-flight cover sends.
 - Safe JSON cloning with prototype-pollution key rejection, bounded parsing, and DOM construction using text APIs rather than HTML injection sinks.
 - No Web Storage, IndexedDB, cookies, analytics, or third-party script/font/style dependencies identified in the supplied HTML.
 - SHA-256 hash-pinned inline script and stylesheet policies in the HTML meta CSP and `_headers`.
@@ -70,4 +72,9 @@ These are code-level controls, not a guarantee that every browser, hosting provi
 
 ## Scope of this release verification
 
-The included automated suite is a six-test smoke/regression suite for SHA-256, one RFC 5869 HKDF vector, one BIP-340 verification vector, safe JSON prototype-pollution rejection, and invalid P-256 point rejection. `scripts/build-csp.mjs --check` verifies the exact inline script/style hashes against the meta CSP and `_headers`. Neither check proves complete protocol correctness, browser compatibility, Tor routing, or resistance to a compromised host.
+The v2.1.0 automated suite contains 14 tests: the six v2.0.0 cryptographic/input checks plus focused Presence and Cover lifecycle regressions: independent inbound rendering, sender-generation invalidation, focus/visibility listener cleanup, local cover scheduling, cancellation of pending callbacks, and fail-closed Destroy ordering. `scripts/build-csp.mjs --update` writes current inline hashes to both CSP policies; `--check` verifies the hashes and selected CSP/source-sink constraints. These checks do not prove complete protocol correctness, browser compatibility, live relay delivery, Tor routing, or resistance to a compromised host.
+
+
+## License and disclaimer
+
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). The software is provided without warranty of any kind. It does not guarantee anonymity, availability, secure endpoints, or remote deletion; read the limitations above before use.
