@@ -1,5 +1,7 @@
 <p align="center">
+  <img src="./offroom-logo.png" alt="offroom logo" width="96" />
 </p>
+
 
 <h1 align="center">[ offroom ] v2.0.0</h1>
 
