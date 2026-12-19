@@ -138,3 +138,4 @@ offroom/
 
 License: GNU Affero General Public License v3.0 (AGPL-3.0).
 
+For lawful private communication only. Users are solely responsible for all content shared.
