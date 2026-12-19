@@ -132,10 +132,13 @@ offroom/
 └── README.md
 ```
 
-`offroom-logo.png` was not included in the supplied source snapshot. The HTML retains its optional same-origin favicon/social-preview reference; add the project’s authentic logo asset beside `index.html` if one is available. No substitute image has been fabricated for this package.
+`offroom-logo.png` is present at the repository root and used alongside `index.html`.
 
 ## License
 
 License: GNU Affero General Public License v3.0 (AGPL-3.0).
+
+
+## Disclaimer
 
 For lawful private communication only. Users are solely responsible for all content shared.
