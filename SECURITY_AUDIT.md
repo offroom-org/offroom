@@ -1,6 +1,6 @@
 # offroom security notes
 
-> Part I records the v1.2.0 review dated 2026-12-13. It describes the superseded 4,369-line, 158,793-byte artifact (SHA-256 `2f62ad33...`), including its 4-digit PIN, symmetric-chain ratchet, 2,077/2,085-byte wire formats, and CSP hashes. Those details do not apply to v2.0.0 or v2.1.0. Part II records the v2.0.0 baseline; Part III records the v2.1.0 targeted changes and checks. Neither review was performed by a third party.
+> Part I records the v1.2.0 review dated 2026-12-13. It describes the superseded 4,369-line, 158,793-byte artifact (SHA-256 `2f62ad33...`), including its 4-digit PIN, symmetric-chain ratchet, 2,077/2,085-byte wire formats, and CSP hashes. Those details do not apply to v2.0.0, v2.1.0, or v2.2.0. Part II records the v2.0.0 baseline; Part III records the v2.1.0 targeted changes and checks. Neither review was performed by a third party. The v2.2.0 change review is recorded in Part IV. The v2.2.1 unified feedback review is recorded in Part V.
 
 ---
 
@@ -618,3 +618,60 @@ This targeted review is not a third-party audit, formal verification, or certifi
 ## v2.1.0 disclaimer
 
 The v2.1.0 change review records source-level findings and focused regression checks only. It is not an independent security audit or a guarantee of anonymity, availability, secure endpoints, or remote deletion. The project remains licensed under AGPL-3.0 and is provided without warranty; consult the repository license and threat model before deployment.
+
+
+## Part IV — v2.2.0 Presence ordering and lifecycle review (2026-12-21)
+
+**Baseline:** the checksum-verified `offroom-v2.1.0-release.zip` in the workspace. The v2.1.0 archive and directory were not modified. The v2.2.0 package was created in a separate directory.
+
+**v2.2.0 artifact:** `index.html`, 236,175 bytes, 6,389 logical lines; SHA-256 `9cff87cc8ef5712a3511f5d4e06e6fbb174ee1e66584c0e1ad300c040d441aeb`.
+
+**CSP:** script `sha256-zBH2m2TfGs2jOdaYt/eidgXz+hyBBFa+WO9pEKAUK0I=`; style `sha256-fn/alf+rxfL1GsZNpznBfBEqOmrm8H2pgWwkZgiiUuk=` (synchronized between the HTML meta policy and `_headers`).
+
+### Findings and changes
+
+- **High — Presence had no wire ordering field.** The v2.1.0 Presence payload contained only `type` and `state`; the receiver could not distinguish a delayed old `active`/`away` notice from the newest state. The prior UI dedupe field was receiver-local and did not establish sender ordering. v2.2.0 adds a per-session positive safe-integer `seq`, validates it, and rejects duplicate or lower values. The sender's canonical state machine and receiver's last accepted state/sequence are separate.
+- **Medium — overlapping focus and visibility events could create redundant transitions.** v2.2.0 coalesces `visibilitychange`, `blur`, `focus`, and pageshow wake checks through a 220 ms debounce, reads the final settled state, and emits only transitions. A newer transition invalidates older Presence packets still queued before encryption. When no relay is open, the Presence machine stops and restarts on the next successful relay `onopen`. An already-started ratchet encryption is still dispatched atomically; dropping a committed send-chain step would risk ratchet desynchronization.
+- **Medium — Typing indicator timeout was not cleared when the DOM card was removed, and an old relay-delayed `TYPING` could follow a newer stop.** `hideTypingIndicator()` now clears and nulls the receiver timeout. Outgoing typing is debounced, refreshed no more often than 1.4 s, and stopped with an authenticated `TYPING_STOP` on inactivity, Off, blur, or peer-offline. Both control types carry a per-session sequence; receivers reject duplicate/lower sequences. Legacy unsequenced controls are accepted only until a sequenced control is observed. Sender timers are cleared on Off, transport loss, and teardown.
+- **Low — UI copy and footer were more verbose than requested.** The Presence label is now `Presence: On/Off`; the helper is one sentence; the footer shows only `SHA-256: <digest>` followed by the unchanged legal and copyright lines. The compromised-host/out-of-band verification warning remains in this document, README, and threat model.
+
+### Source areas changed
+
+- `index.html`: Presence packet validation/state machine and receiver acceptance; Presence listener attach/detach and wake handling; `TYPING_STOP` schema and dispatch; Typing debounce/stop/timeout cleanup; privacy labels/helper/mobile wrapping; SHA-256 footer text; version string.
+- `tests/crypto-and-protocol.test.mjs`: deterministic Presence debounce/coalescing, Presence and Typing stale-sequence rejection, independent receiver behavior, Cover cancellation, Typing cleanup, and UI/footer hash invariants.
+- `PROTOCOL.md`, `README.md`, `THREAT_MODEL.md`: v2.2.0 packet and lifecycle descriptions, limitations, and test scope.
+- `_headers`: CSP hashes synchronized to the final inline script/style bytes using `scripts/build-csp.mjs --update`; the CSP updater itself did not require modification.
+
+### Verification scope
+
+The Node suite contains 25 tests. The checks exercise pure state-machine helpers and source-level integration invariants; they do not run two real browser windows, establish a live relay session, or simulate browser-specific scheduling/visibility behavior. The release must still be exercised with two browsers while rapidly switching tabs/windows, including sequences of blur, visibilitychange, focus, pageshow, pagehide, network interruption, and reconnect. Verify that the receiver never renders an older sequence after a newer one, and that a packet already inside ratchet encryption is delivered before any later sequence.
+
+### v2.2.0 disclaimer
+
+This targeted source review and automated suite are not a third-party audit, formal verification, or certification. They do not guarantee anonymity, secure endpoints, availability, or remote deletion. The project remains licensed under AGPL-3.0 and is provided without warranty. Compare the release checksum through an independent trusted channel; a digest displayed by a compromised host cannot authenticate that host.
+
+
+## Part V — v2.2.1 unified feedback toast review (2026-12-21)
+
+**Baseline:** the checksum-verified `offroom-v2.2.0-release.zip` in the workspace. The v2.2.0 archive and source directory were not modified. v2.2.1 was built in a separate directory.
+
+**Scope:** unify transient action feedback without changing Presence, Cover traffic, Typing, ratchet, BURN, or cryptographic behavior.
+
+**v2.2.1 artifact:** `index.html`, 236,994 bytes, 6,398 logical lines; SHA-256 `0a8f5681680195f12a2fca271c01828e8fdf8a2b8e6a271abffb0b602d0472da`.
+
+**Findings and changes:**
+
+- **Medium — the v2.2.0 toast was global in the DOM but not global in placement.** Its CSS put it at the lower right on the landing page and at the upper right of the chat header. v2.2.1 centers the single toast horizontally at the bottom, applies the safe-area inset, and uses the existing `body.mode-chat` class to raise it above the composer and privacy controls. It has `pointer-events: none`, a high stacking order, and retains `role="status"` / `aria-live="polite"`.
+- **Medium — clipboard feedback could claim success before the copy completed.** The prior helper did not await `navigator.clipboard.writeText()` and did not inspect the fallback `execCommand()` result. v2.2.1 returns a boolean from the copy helper, awaits the Clipboard API, falls back on failure, removes its temporary textarea in `finally`, and reports success/failure through the same toast.
+- **Low — Destroy confirmation was only reflected in the button label.** The confirmation prompt and destroy-start feedback now use the shared toast; final local/peer Destroy and locked-room notices continue through the same helper.
+- **Low — repeated feedback could race multiple hide callbacks.** The helper clears the existing timeout before replacing text and scheduling the next hide; the callback clears its timer field after hiding.
+
+**Files changed:** `index.html` (toast CSS, helper, copy result handling, Destroy confirmation feedback, version label); `tests/crypto-and-protocol.test.mjs` (single-container, placement, clipboard routing, Destroy routing, timer reset, CSP/source-sink invariants); `README.md`, `PROTOCOL.md`, `THREAT_MODEL.md`, and this audit. `_headers` changes only as needed to synchronize the updated inline hashes. `scripts/build-csp.mjs` remains unchanged.
+
+**Automated checks:** the v2.2.1 suite adds five focused UI/source tests to the 25-test v2.2.0 baseline. These tests assert one global status element, bottom-centered fixed positioning, safe-area-aware chat/home placement, clipboard success/error routing, Destroy feedback routing, single-timer replacement, and no inline style/event-handler attributes or forbidden DOM/code sinks. They are source-level tests, not browser interaction tests.
+
+**Unverified:** verify on real desktop and mobile browsers that the toast remains above the full composer when the privacy panel is open, respects iOS/Android safe areas and virtual keyboards, never intercepts taps, and correctly reports clipboard permission denial and fallback behavior. Also exercise rapid repeated copy/Destroy clicks. Presence, Cover traffic, Typing, relay, and crypto paths were not redesigned in this revision; no claim of live two-browser revalidation is made.
+
+### v2.2.1 disclaimer
+
+This targeted source review and automated suite are not a third-party audit, formal verification, or certification. They do not guarantee anonymity, secure endpoints, availability, or remote deletion. The project remains licensed under AGPL-3.0 and is provided without warranty. Compare the release checksum through an independent trusted channel; a digest displayed by a compromised host cannot authenticate that host.

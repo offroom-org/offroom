@@ -1,10 +1,14 @@
-# offroom v2.1.0 Protocol Specification
+# offroom v2.2.1 Protocol Specification
 
 **Status:** implementation reference for the single-file app in [`index.html`](./index.html).  
-**Date:** 2026-12-18  
+**Date:** 2026-12-21  
 **Normative source:** the DOM-free `OFFROOM CORE` block between `/* === OFFROOM CORE START === */` and `/* === OFFROOM CORE END === */` in `index.html`, plus the application wiring that follows it. The automated suite in [`tests/crypto-and-protocol.test.mjs`](./tests/crypto-and-protocol.test.mjs) extracts that block verbatim from the shipped file and checks the labels, lengths, and state transitions below.
 
 This is an engineering specification, not a third-party standard or certification. See [`THREAT_MODEL.md`](./THREAT_MODEL.md) for guarantees, assumptions, and residual risks.
+
+## Application feedback UI (v2.2.1)
+
+Transient action feedback is rendered through the single global `#toast` status element. The element is fixed at the bottom center, respects `safe-area-inset-bottom`, and is positioned above the chat composer by the existing `body.mode-chat` class. Repeated messages replace the current text and reset one timeout. Clipboard success messages are shown only after the browser Clipboard API or the fallback reports success; failures use the same toast. In-stream peer chat and Presence notices remain in the message stream.
 
 ---
 
@@ -253,7 +257,7 @@ A failed authentication or parse never mutates ratchet state or deletes a skippe
   - `relayPub`: 64 lowercase hex (event signer public key).
 - `HELLO_ACK` additionally has `targetSid` (16 hex); `replyNonce` (32 hex) is the only optional field in any packet schema.
 - `LOCKED`: `targetSid` (16 hex).
-- `CONFIRM`, `PING`, `TYPING`, `BURN`: only `t` and `sid`.
+- `CONFIRM`, `PING`, `BURN`: only `t` and `sid`; `TYPING` and `TYPING_STOP` also accept an optional positive safe-integer `seq` for backward compatibility.
 - `MSG`: `text` (string, at least 1 character and at most 1900 UTF-8 bytes), `ts` (safe integer within ±600000 ms of the local clock), `ttl` (exact number `0`, `15`, or `30`).
 - Any extra key, missing required key, wrong type, wrong length, uppercase hex, or wrong prototype-like field fails validation. All fields are required except `HELLO_ACK.replyNonce`.
 
@@ -266,13 +270,16 @@ A failed authentication or parse never mutates ratchet state or deletes a skippe
 | `LOCKED` | `t`, `sid`, `targetSid` |
 | `CONFIRM` | `t`, `sid` |
 | `PING` | `t`, `sid` |
-| `TYPING` | `t`, `sid` |
+| `TYPING` | `t`, `sid`, optional `seq` |
+| `TYPING_STOP` | `t`, `sid`, optional `seq` |
 | `MSG` | `t`, `sid`, `text`, `ts`, `ttl` |
 | `BURN` | `t`, `sid` |
 
 ### 5.3 Presence packet
 
-Presence is a separate encrypted ratchet-mode payload with exactly two keys: `{ "type": "presence", "state": "away" | "active" }`. It is accepted only from the locked peer, after key confirmation, at most 12 per 10 s, and duplicate states are suppressed in the UI. Presence is an independent per-user send control (default off), not a mutual-opt-in feature. A device with Presence On sends its own encrypted focus/visibility away/active state to the locked peer. The receiver validates and rate-limits those packets and renders notices regardless of its own Presence setting; that setting controls only the receiver's outbound Presence. Enabling Presence on a confirmed session attaches `visibilitychange`, `blur`, and `focus` handlers with a 300 ms debounce and sends the current state immediately. Disabling it invalidates queued sends, detaches the listener, clears the debounce timer, and resets local UI dedupe state. If a ratchet encryption was already in progress at the instant of Off, that single packet is dispatched atomically rather than dropping a committed chain step and desynchronizing the session.
+Presence is a separate encrypted ratchet-mode payload. New senders emit exactly three keys: `{ "type": "presence", "state": "away" | "active", "seq": positive-safe-integer }`. For backward compatibility, the validator also accepts the historical two-key form without `seq`. Sequenced packets are accepted only from the locked peer, after key confirmation, at most 12 per 10 s; the receiver rejects any `seq` less than or equal to the last accepted sequence and suppresses consecutive identical states. Once a sequenced packet has been observed, unsequenced legacy packets are ignored because they cannot be ordered safely. The sender and receiver maintain separate state; inbound notice deduplication never changes the sender's state machine.
+
+Presence is an independent per-user send control (default off), not a mutual-opt-in feature. A device with Presence On sends its own encrypted focus/visibility state to the locked peer. The receiver renders valid notices regardless of its own Presence setting; that setting controls only its outbound Presence. A 220 ms debounce coalesces overlapping `visibilitychange`, `blur`, and `focus` events and reads the final settled document visibility/focus state when the timer expires. Only transitions are emitted, with a monotonically increasing per-session `seq`. `pageshow` and successful relay `onopen` events request a settled-state check. If all relay sockets are down, the Presence debounce machine is stopped and restarted on the next successful relay open. `pagehide` destroys and wipes the local room rather than attempting a final asynchronous Presence send. Off invalidates queued sends, detaches listeners, and cancels the debounce timer. If a ratchet encryption was already in progress at the instant of Off, that single packet is dispatched atomically rather than dropping a committed chain step and desynchronizing the session.
 
 ### 5.4 Safe JSON parser
 
@@ -418,8 +425,8 @@ The session channel uses the same wire format and AAD strings with `channelHex =
 - A message is limited to **1900 UTF-8 bytes**. The composer also accepts at most 7600 UTF-16 code units (`maxlength="7600"`) to accommodate multi-byte UTF-8. A live byte counter is shown only when fewer than 400 bytes remain (`N bytes left`), and turns into an over-limit warning (`N bytes over`) with Send disabled. The full JSON envelope must also fit the 2046-byte body payload; escape-heavy or otherwise expanding text below 1900 bytes can still be refused with `Message too large after encoding`.
 - If the session is confirmed, connected, and `handshakeAcked`, `MSG` is encrypted immediately. Otherwise the message is queued in the outbox (maximum **25** entries; oldest is dropped with a toast beyond that) and flushed after key confirmation. While unconfirmed, queued text is not transmitted; only `CONFIRM`/`HELLO` control packets are sent.
 - Each `MSG` carries explicit `ttl` (`0`, `15`, or `30` seconds). The receiver validates `ttl` and `ts`; `ttl > 0` renders a live countdown and removes the message from DOM/RAM when the local timer fires. TTL expiration is local and best-effort.
-- Typing packets (`TYPING`) are sent only when the opt-in typing toggle is on, the session is confirmed/connected, and at most once per 1.4 s. Incoming typing is rate-limited and shows a 3.5 s indicator.
-- `privacy` defaults are all **off**: cover traffic, presence, and typing. Presence and cover traffic require an explicit local toggle. Presence controls only local outbound activity: an enabled sender broadcasts its focus/visibility away/active state, and the receiver displays valid notices even when its own Presence toggle is Off. Off invalidates queued sends and clears the listener/debounce timer; a ratchet packet whose encryption already started is allowed to finish atomically so the send chain is not advanced without delivery. When enabled on a confirmed session, Presence sends the current focus/visibility state immediately and on 300 ms debounced `visibilitychange`, `blur`, and `focus` events; duplicate states are suppressed. Cover traffic is independently controlled on each device. On starts a local 7–15 s timer loop without consulting the peer's Cover setting; it emits padded mode `0x02` packets only after key confirmation on `sessionChannelHex`. Off and Destroy cancel the timer and invalidate queued/in-flight cover sends. Cover packets do not advance ratchet state.
+- Typing packets are sent only when the opt-in toggle is on and the session is confirmed/connected. Input is debounced by 220 ms; active typing is refreshed no more often than every 1.4 s. A local 2.4 s inactivity timer sends `TYPING_STOP`; the sender also sends it on Off, blur, and peer-offline transition. New senders attach a per-session monotonic `seq` to both control types; the receiver rejects duplicate or lower sequence values so a delayed `TYPING` cannot resurrect an indicator after a newer `TYPING_STOP`. Legacy two-field controls are accepted until a sequenced control is observed. Incoming `TYPING` and `TYPING_STOP` are rate-limited separately; the receiver shows one indicator with a 3.5 s expiry, and explicitly clears that timeout when the indicator is hidden by stop, message, offline, transport loss, or Destroy. When all relay transports are down, local typing timers and any peer indicator are cleared until transport recovers.
+- `privacy` defaults are all **off**: cover traffic, presence, and typing. Presence and cover traffic require an explicit local toggle. Presence controls only local outbound activity: an enabled sender broadcasts its focus/visibility away/active state, and the receiver displays valid notices even when its own Presence toggle is Off. Off invalidates queued sends and clears the listener/debounce timer; a ratchet packet whose encryption already started is allowed to finish atomically so the send chain is not advanced without delivery. When enabled on a confirmed session, Presence sends the current settled focus/visibility state after a 220 ms debounce of `visibilitychange`, `blur`, `focus`, and `pageshow` wake checks; duplicate states are suppressed and each outgoing packet carries a monotonic `seq`. Cover traffic is independently controlled on each device. On starts a local 7–15 s timer loop without consulting the peer's Cover setting; it emits padded mode `0x02` packets only after key confirmation on `sessionChannelHex`. Off and Destroy cancel the timer and invalidate queued/in-flight cover sends. Cover packets do not advance ratchet state.
 
 ### 7.7 Destroy vs. tab close
 

@@ -23,7 +23,7 @@
   <meta property="og:image" content="./offroom-logo.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="./offroom-logo.png" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s1pIBNYDYv6t+XxVxekN5vKrLy4gYnGldcI/sWS92+4='; style-src 'sha256-AOuNIbekdmEQOLV6PjjxbZ9Xiyrm0pYTjsO2vDI9v+Q='; img-src 'self' data:; connect-src 'self' wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a1oBUIPONZVQUrCtopH4D0ht6sW9wb67lhXa7RT1OTI='; style-src 'sha256-ykvK9nhALWnHROOSnL5BxeMgPKXv83E44yuJmHja1Xo='; img-src 'self' data:; connect-src 'self' wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://relay.nostr.band wss://nostr.wine wss://relay.snort.social wss://relay.current.fyi wss://nostr.mom wss://nostr.oxtr.dev wss://relay.nostr.bg wss://eden.nostr.land wss://nostr-pub.wellorder.net wss://relay.0xchat.com wss://relay.orangepill.dev wss://nostr.fmt.wiz.biz wss://relay.mostr.pub wss://nostr.bitcoiner.social; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script';" />
   <link id="favicon-link" rel="icon" type="image/png" href="./offroom-logo.png">
   <title>[ offroom ]</title>
   <style>
@@ -1075,41 +1075,39 @@
        ========================================================================== */
     .toast-banner {
       position: fixed;
-      right: 14px;
-      bottom: auto;
+      left: 50%;
+      right: auto;
       top: auto;
-      transform: none;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 8px);
       background: var(--zr-green-deep);
       border: 1px solid rgba(255, 194, 68, 0.75);
       color: var(--zr-yellow);
       font-family: var(--font-classic);
       font-size: 11.5px;
       font-weight: 700;
+      line-height: 1.35;
       padding: 8px 14px;
       border-radius: 10px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.16s ease, transform 0.16s ease;
-      z-index: 95;
-      white-space: nowrap;
-      max-width: calc(100vw - 28px);
+      z-index: 9999;
+      white-space: normal;
+      text-align: center;
+      width: max-content;
+      max-width: calc(100vw - 32px);
       box-shadow: 0 8px 24px rgba(0, 50, 40, 0.22);
     }
 
-    body.mode-home .toast-banner {
-      bottom: 14px;
-      left: auto;
-    }
-
+    /* The composer includes the TTL dock, optional privacy controls, and input row. */
     body.mode-chat .toast-banner {
-      top: 54px;
-      bottom: auto;
-      left: auto;
+      bottom: calc(210px + env(safe-area-inset-bottom, 0px));
     }
 
     .toast-banner.visible {
       opacity: 1;
-      transform: none;
+      transform: translate(-50%, 0);
     }
 
     /* ==========================================================================
@@ -1285,6 +1283,9 @@
     }
 
     .privacy-option {
+      flex: 0 1 auto;
+      min-width: 0;
+      white-space: nowrap;
       height: 28px;
       padding: 0 10px;
       border: 1px solid #DCCCAE;
@@ -1371,9 +1372,13 @@
         letter-spacing: 0.01em;
       }
 
+      .privacy-panel {
+        gap: 4px;
+      }
+
       .privacy-option {
-        font-size: 9.5px;
-        padding: 0 8px;
+        font-size: 9px;
+        padding: 0 7px;
       }
     }
 
@@ -1395,7 +1400,7 @@
   <div id="home-view">
     <header class="zr-topbar">
       <div class="zr-topbar-inner">
-        <div class="zr-brand" aria-label="offroom"><span class="logo-bracket">[</span> offroom <span class="logo-bracket">]</span><span class="zr-version">v2.1.0</span></div>
+        <div class="zr-brand" aria-label="offroom"><span class="logo-bracket">[</span> offroom <span class="logo-bracket">]</span><span class="zr-version">v2.2.1</span></div>
         <a class="zr-nav-link" href="https://github.com/offroom-org/offroom" target="_blank" rel="noopener noreferrer">open source</a>
       </div>
     </header>
@@ -1447,7 +1452,7 @@
 
       <footer class="zr-footer">
         <hr class="zr-footer-rule" />
-        <p id="live-sha256" class="live-sha256" aria-live="polite">Live SHA-256: verifying… Compare it with the published release checksum or Minisign signature from GitHub Releases over a trusted channel.</p>
+        <p id="live-sha256" class="live-sha256" aria-live="polite">SHA-256: verifying…</p>
         <p class="legal-disclaimer">For lawful private communication only. Users are solely responsible for all content shared.</p>
         <p class="copyright-line">a zero-trace production &bull; offroom &copy; 2026</p>
       </footer>
@@ -1496,9 +1501,9 @@
         </div>
         <div id="privacy-panel" class="privacy-panel hidden" role="group" aria-label="Privacy controls">
           <button id="cover-toggle" class="privacy-option" type="button" role="switch" aria-checked="false" data-setting="cover">Cover traffic: Off</button>
-          <button id="presence-toggle" class="privacy-option" type="button" role="switch" aria-checked="false" data-setting="presence">Presence (send my activity): Off</button>
+          <button id="presence-toggle" class="privacy-option" type="button" role="switch" aria-checked="false" data-setting="presence">Presence: Off</button>
           <button id="typing-toggle" class="privacy-option" type="button" role="switch" aria-checked="false" data-setting="typing">Typing: Off</button>
-          <p class="privacy-hint">Presence is per-user: On sends your focus/visibility changes to the peer. Your Presence setting does not control whether you see the peer’s notices. Cover traffic is generated by this device after E2EE is established; the peer’s setting is independent.</p>
+          <p class="privacy-hint">Presence and Cover traffic work independently per user after E2EE connects.</p>
         </div>
         <div class="composer-row">
           <div class="composer-field">
@@ -2581,6 +2586,7 @@
         CONFIRM: ["t", "sid"],
         PING: ["t", "sid"],
         TYPING: ["t", "sid"],
+        TYPING_STOP: ["t", "sid"],
         MSG: ["t", "sid", "text", "ts", "ttl"],
         BURN: ["t", "sid"]
       };
@@ -2592,11 +2598,16 @@
         const allowed = PACKET_FIELDS[type];
         const keys = Object.keys(data);
         const hasOptionalReply = type === "HELLO_ACK" && Object.prototype.hasOwnProperty.call(data, "replyNonce");
-        if (keys.length !== allowed.length + (hasOptionalReply ? 1 : 0)) return false;
+        const hasOptionalSeq = (type === "TYPING" || type === "TYPING_STOP") &&
+          Object.prototype.hasOwnProperty.call(data, "seq");
+        if (keys.length !== allowed.length + (hasOptionalReply ? 1 : 0) + (hasOptionalSeq ? 1 : 0)) return false;
         for (let i = 0; i < keys.length; i++) {
-          if (allowed.indexOf(keys[i]) < 0 && !(hasOptionalReply && keys[i] === "replyNonce")) return false;
+          if (allowed.indexOf(keys[i]) < 0 &&
+              !(hasOptionalReply && keys[i] === "replyNonce") &&
+              !(hasOptionalSeq && keys[i] === "seq")) return false;
         }
         if (!isHexString(data.sid, SESSION_ID_HEX_LEN) || data.sid === localSid) return false;
+        if (hasOptionalSeq && (!Number.isSafeInteger(data.seq) || data.seq < 1)) return false;
 
         if (type === "HELLO" || type === "HELLO_ACK") {
           if (!isHexString(data.pub, ECDH_PUB_HEX_LEN)) return false;
@@ -2664,16 +2675,96 @@
       function validatePresencePacket(data) {
         if (!data || typeof data !== "object" || Array.isArray(data)) return false;
         const keys = Object.keys(data);
-        if (keys.length !== 2) return false;
+        if (keys.length !== 2 && keys.length !== 3) return false;
         let hasType = false;
         let hasState = false;
+        let hasSeq = false;
         for (let i = 0; i < keys.length; i++) {
           if (keys[i] === "type") hasType = true;
           else if (keys[i] === "state") hasState = true;
+          else if (keys[i] === "seq") hasSeq = true;
           else return false;
         }
         return hasType && hasState && data.type === "presence" &&
-          (data.state === "away" || data.state === "active");
+          (data.state === "away" || data.state === "active") &&
+          (!hasSeq || (Number.isSafeInteger(data.seq) && data.seq > 0));
+      }
+
+      function acceptPresenceNotice(data, receiver) {
+        if (!validatePresencePacket(data) || !receiver) return false;
+        if (Object.prototype.hasOwnProperty.call(data, "seq")) {
+          if (!Number.isSafeInteger(receiver.lastSeq) || data.seq <= receiver.lastSeq) return false;
+          receiver.lastSeq = data.seq;
+        } else if (receiver.lastSeq > 0) {
+          return false;
+        }
+        if (receiver.lastState === data.state) return false;
+        receiver.lastState = data.state;
+        return true;
+      }
+
+      function acceptTypingSequence(data, receiver) {
+        if (!data || !receiver) return false;
+        if (Object.prototype.hasOwnProperty.call(data, "seq")) {
+          if (!Number.isSafeInteger(receiver.lastSeq) || data.seq <= receiver.lastSeq) return false;
+          receiver.lastSeq = data.seq;
+          return true;
+        }
+        return receiver.lastSeq === 0;
+      }
+
+      function createPresenceStateMachine(schedule, cancel, readState, emit, delay) {
+        if (typeof schedule !== "function" || typeof cancel !== "function" ||
+            typeof readState !== "function" || typeof emit !== "function") {
+          throw new TypeError("presence state machine callbacks required");
+        }
+        let enabled = false;
+        let timer = null;
+        let generation = 0;
+        let sequence = 0;
+        let lastState = "";
+        const debounceMs = Number.isFinite(delay) ? Math.max(0, Math.min(1000, delay)) : 220;
+        const clearPending = function () {
+          if (timer !== null) {
+            cancel(timer);
+            timer = null;
+          }
+        };
+        const notify = function () {
+          if (!enabled) return;
+          generation += 1;
+          const owner = generation;
+          clearPending();
+          timer = schedule(function () {
+            if (!enabled || owner !== generation) return;
+            timer = null;
+            const state = readState();
+            if (state !== "away" && state !== "active") return;
+            if (state === lastState) return;
+            if (sequence >= Number.MAX_SAFE_INTEGER) {
+              stop();
+              return;
+            }
+            lastState = state;
+            sequence += 1;
+            emit(state, sequence);
+          }, debounceMs);
+        };
+        const stop = function () {
+          enabled = false;
+          generation += 1;
+          clearPending();
+          lastState = "";
+        };
+        return {
+          start: function () { enabled = true; notify(); },
+          notify: notify,
+          stop: stop,
+          reset: function () { stop(); sequence = 0; },
+          getSequence: function () { return sequence; },
+          getLastState: function () { return lastState; },
+          isPending: function () { return timer !== null; }
+        };
       }
 
       /* ======================================================================
@@ -3767,11 +3858,15 @@
         presenceEnabled: false,
         typingEnabled: false,
         coverEnabled: false,
-        presenceDebounceTimer: null,
         presenceListenerAttached: false,
         presenceWindowListenersAttached: false,
         visibilityWakeAttached: false,
-        lastPresenceState: ""
+        peerPresenceState: { lastSeq: 0, lastState: "" },
+        typingDebounceTimer: null,
+        typingStopTimer: null,
+        typingActive: false,
+        typingSeq: 0,
+        peerTypingState: { lastSeq: 0 }
       };
 
       const roomTimeouts = new Set();
@@ -3821,6 +3916,13 @@
       }
 
       session.coverTask = createCancelableTimerTask(setRoomTimeout, clearRoomTimeout);
+      session.presenceMachine = createPresenceStateMachine(
+        setRoomTimeout,
+        clearRoomTimeout,
+        currentPresenceState,
+        broadcastPresenceState,
+        220
+      );
 
       function invalidateRoomInit() {
         session.roomInitEpoch += 1;
@@ -3890,6 +3992,14 @@
         return n;
       }
 
+      function hasOpenRelayTransport() {
+        for (let i = 0; i < session.relayPool.length; i++) {
+          const r = session.relayPool[i];
+          if (r.connected && r.socket && r.socket.readyState === WebSocket.OPEN) return true;
+        }
+        return false;
+      }
+
       function findStandbyRelay(preferCore) {
         for (let pass = 0; pass < (preferCore ? 2 : 1); pass++) {
           for (let i = 0; i < session.relayPool.length; i++) {
@@ -3930,6 +4040,11 @@
           }
         } catch (e) {}
         r.socket = null;
+        if (!hasOpenRelayTransport()) {
+          if (session.presenceMachine) session.presenceMachine.stop();
+          stopLocalTyping(false);
+          hideTypingIndicator();
+        }
         if (countActiveRelays() < session.maxActiveRelays) {
           const standby = findStandbyRelay(r.isCore);
           if (standby >= 0) openRelaySocket(standby);
@@ -3943,6 +4058,11 @@
         r.healthy = false;
         r.connected = false;
         r.socket = null;
+        if (!hasOpenRelayTransport()) {
+          if (session.presenceMachine) session.presenceMachine.stop();
+          stopLocalTyping(false);
+          hideTypingIndicator();
+        }
         const standby = findStandbyRelay(r.isCore);
         if (standby >= 0) {
           openRelaySocket(standby);
@@ -4040,6 +4160,9 @@
             r.lastEvent = Date.now();
             r.failures = 0;
             hasOpened = true;
+            if (session.presenceEnabled && session.keyConfirmed && session.presenceMachine) {
+              session.presenceMachine.start();
+            }
             try {
               if (session.bootstrapSubscribed) {
                 ws.send(JSON.stringify([
@@ -4101,6 +4224,11 @@
             socketDownHandled = true;
             r.connected = false;
             r.socket = null;
+            if (!hasOpenRelayTransport()) {
+              if (session.presenceMachine) session.presenceMachine.stop();
+              stopLocalTyping(false);
+              hideTypingIndicator();
+            }
             if (!hasOpened) {
               r.failures = (Number.isInteger(r.failures) ? r.failures : 0) + 1;
             }
@@ -4138,6 +4266,11 @@
               session.relayPool[idx] === r) {
             r.healthy = false;
             r.socket = null;
+            if (!hasOpenRelayTransport()) {
+              if (session.presenceMachine) session.presenceMachine.stop();
+              stopLocalTyping(false);
+              hideTypingIndicator();
+            }
             const standby = findStandbyRelay(r.isCore);
             if (standby >= 0) openRelaySocket(standby);
           }
@@ -4219,6 +4352,9 @@
           }
         }
         sendLivenessPacket();
+        if (session.presenceEnabled && session.keyConfirmed && session.presenceMachine) {
+          session.presenceMachine.notify();
+        }
       }
 
       function scheduleHeartbeat() {
@@ -4613,7 +4749,7 @@
         showSafetyCode(session.ratchet.safetyCode);
         if (session.presenceEnabled && session.handshakeAcked) {
           attachPresenceListener();
-          broadcastPresenceState(currentPresenceState());
+          session.presenceMachine.start();
         }
         if (channelHex === session.sessionChannelHex) {
           closeBootstrapSubscription("session-event");
@@ -4864,7 +5000,9 @@
             if (!allowRate("in_presence", session.lockedPeerSid, 12, 10000, false)) return;
             session.lastPeerSeen = Date.now();
             if (session.peerState === "offline") setPeerState("connected");
-            appendPresenceNotice(data.state);
+            if (acceptPresenceNotice(data, session.peerPresenceState)) {
+              appendPresenceNotice(data.state);
+            }
             if (channel === session.sessionChannelHex) {
               closeBootstrapSubscription("session-event");
             }
@@ -4897,12 +5035,17 @@
             }
           } else if (data.t === "TYPING") {
             if (!allowRate("in_typing", data.sid, 5, 5000, false)) return;
+            if (!acceptTypingSequence(data, session.peerTypingState)) return;
             session.lastPeerSeen = Date.now();
             if (session.peerState === "offline") {
               setPeerState("connected");
               flushOutboxQueue();
             }
             showTypingIndicator();
+          } else if (data.t === "TYPING_STOP") {
+            if (!allowRate("in_typing_stop", data.sid, 5, 5000, false)) return;
+            if (!acceptTypingSequence(data, session.peerTypingState)) return;
+            hideTypingIndicator();
           } else if (data.t === "MSG") {
             if (!allowRate("in_msg", data.sid, 30, 10000, false)) return;
             session.lastPeerSeen = Date.now();
@@ -4974,40 +5117,50 @@
         }
       }
 
-      function showToast(text) {
+      function showToast(text, duration) {
         if (!toastEl) return;
-        toastEl.textContent = text;
+        if (toastTimer !== null) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        toastEl.textContent = String(text);
         toastEl.classList.add("visible");
-        if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toastEl.classList.remove("visible");
-        }, 2200);
+          toastTimer = null;
+        }, Number.isFinite(duration) ? Math.max(500, duration) : 2200);
       }
 
-      function copyToClipboard(text) {
+      async function copyToClipboard(text) {
         try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).catch(function () {
-              fallbackCopy(text);
-            });
-            return;
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch (e) {
+              return fallbackCopy(text);
+            }
           }
         } catch (e) {}
-        fallbackCopy(text);
+        return fallbackCopy(text);
       }
 
       function fallbackCopy(text) {
+        let ta = null;
         try {
-          const ta = document.createElement("textarea");
+          ta = document.createElement("textarea");
           ta.value = text;
           ta.setAttribute("readonly", "");
           ta.style.position = "fixed";
           ta.style.opacity = "0";
           document.body.appendChild(ta);
           ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-        } catch (e) {}
+          return document.execCommand("copy") === true;
+        } catch (e) {
+          return false;
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        }
       }
 
       async function initLiveSha256() {
@@ -5026,16 +5179,15 @@
           const digest = await crypto.subtle.digest("SHA-256", buffer);
           const hex = bytesToHex(new Uint8Array(digest));
           if (!/^[0-9a-f]{64}$/.test(hex)) throw new Error("invalid digest");
-          hashEl.textContent = "Live SHA-256: " + hex +
-            " | Compare with the published release checksum or Minisign signature from GitHub Releases over a trusted channel; self-display alone cannot detect a compromised host.";
+          hashEl.textContent = "SHA-256: " + hex;
           hashEl.classList.add("copyable");
           hashEl.title = "Click to copy SHA-256";
           hashEl.setAttribute("role", "button");
           hashEl.setAttribute("tabindex", "0");
 
-          const copyLiveHash = function () {
-            copyToClipboard(hex);
-            showToast("SHA-256 copied!");
+          const copyLiveHash = async function () {
+            const copied = await copyToClipboard(hex);
+            showToast(copied ? "SHA-256 copied!" : "SHA-256 copy failed");
           };
           hashEl.addEventListener("click", copyLiveHash);
           hashEl.addEventListener("keydown", function (event) {
@@ -5045,7 +5197,7 @@
             }
           });
         } catch (e) {
-          hashEl.textContent = "Live SHA-256: serve over HTTP(S) or run sha256sum index.html locally | Compare with the published release checksum or Minisign signature from GitHub Releases over a trusted channel.";
+          hashEl.textContent = "SHA-256: unavailable";
           hashEl.classList.add("unavailable");
           hashEl.title = "Serve over HTTP(S) or run sha256sum index.html locally";
         }
@@ -5075,6 +5227,10 @@
         if (state === "connected" && !session.keyConfirmed) state = "verifying";
         if (session.peerState === state) return;
         session.peerState = state;
+        if (state === "offline") {
+          stopLocalTyping(true);
+          hideTypingIndicator();
+        }
         statusPill.classList.remove("waiting", "verifying", "connected", "offline");
         if (state === "connected") {
           statusPill.classList.add("connected");
@@ -5121,10 +5277,10 @@
         }
       }
 
-      function copySafetyCode() {
+      async function copySafetyCode() {
         if (!session.keyConfirmed || !session.safetyCode) return;
-        copyToClipboard(session.safetyCode);
-        showToast("Safety Code copied!");
+        const copied = await copyToClipboard(session.safetyCode);
+        showToast(copied ? "Safety Code copied!" : "Safety Code copy failed");
       }
 
       function updatePrivacyControlsUi() {
@@ -5134,7 +5290,7 @@
         }
         if (presenceToggle) {
           presenceToggle.setAttribute("aria-checked", session.presenceEnabled ? "true" : "false");
-          presenceToggle.textContent = "Presence (send my activity): " + (session.presenceEnabled ? "On" : "Off");
+          presenceToggle.textContent = "Presence: " + (session.presenceEnabled ? "On" : "Off");
         }
         if (typingToggle) {
           typingToggle.setAttribute("aria-checked", session.typingEnabled ? "true" : "false");
@@ -5152,11 +5308,14 @@
         session.coverGate.invalidate();
         session.presenceGate.invalidate();
         stopCoverTraffic();
+        stopLocalTyping(false);
+        hideTypingIndicator();
         detachPresenceListener();
+        if (session.presenceMachine) session.presenceMachine.reset();
         session.coverEnabled = false;
         session.presenceEnabled = false;
         session.typingEnabled = false;
-        session.lastPresenceState = "";
+        session.peerPresenceState = { lastSeq: 0, lastState: "" };
         privacyPanelOpen = false;
         updatePrivacyControlsUi();
       }
@@ -5176,29 +5335,39 @@
           if (session.presenceEnabled) {
             if (session.active && session.keyConfirmed) {
               attachPresenceListener();
-              broadcastPresenceState(currentPresenceState());
+              session.presenceMachine.start();
             }
           } else {
             detachPresenceListener();
-            session.lastPresenceState = "";
           }
         } else if (setting === "typing") {
           session.typingEnabled = !session.typingEnabled;
+          if (!session.typingEnabled) stopLocalTyping(true);
         }
         updatePrivacyControlsUi();
       }
 
-      function broadcastPresenceState(state) {
+      function broadcastPresenceState(state, seq) {
+        if (!hasOpenRelayTransport()) {
+          if (session.presenceMachine) session.presenceMachine.stop();
+          return Promise.resolve();
+        }
         if (!session.active || session.destroyed || session.destroying ||
             !session.presenceEnabled || !session.keyConfirmed || !session.ratchet ||
-            (state !== "away" && state !== "active")) return Promise.resolve();
+            (state !== "away" && state !== "active") || !Number.isSafeInteger(seq) || seq < 1) {
+          return Promise.resolve();
+        }
+        /* A newer settled state invalidates older packets still waiting in sendQueue.
+           If an older packet already advanced the ratchet, performBroadcast completes
+           its dispatch atomically before the newer sequence is encrypted. */
+        session.presenceGate.invalidate();
         const gate = session.presenceGate;
         const generation = gate.capture();
         const allowed = function () {
           return session.active && !session.destroyed && !session.destroying &&
-            session.presenceEnabled && gate.isCurrent(generation);
+            session.presenceEnabled && gate.isCurrent(generation) && hasOpenRelayTransport();
         };
-        return broadcastPacket({ type: "presence", state: state }, true, false, allowed)
+        return broadcastPacket({ type: "presence", state: state, seq: seq }, true, false, allowed)
           .catch(function () {});
       }
 
@@ -5222,36 +5391,24 @@
           window.removeEventListener("focus", handlePresenceVisibilityChange);
           session.presenceWindowListenersAttached = false;
         }
-        if (session.presenceDebounceTimer !== null) {
-          clearRoomTimeout(session.presenceDebounceTimer);
-          session.presenceDebounceTimer = null;
-        }
+        if (session.presenceMachine) session.presenceMachine.stop();
+        session.presenceGate.invalidate();
       }
 
       function currentPresenceState() {
-        const unfocused = typeof document.hasFocus === "function" && !document.hasFocus();
-        return document.hidden || unfocused ? "away" : "active";
+        const visible = document.visibilityState === "visible" && !document.hidden;
+        const focused = typeof document.hasFocus !== "function" || document.hasFocus();
+        return visible && focused ? "active" : "away";
       }
 
       function handlePresenceVisibilityChange() {
         if (!session.active || session.destroyed || session.destroying) return;
         if (!session.presenceEnabled || !session.keyConfirmed || !session.ratchet) return;
-        if (session.presenceDebounceTimer !== null) {
-          clearRoomTimeout(session.presenceDebounceTimer);
-          session.presenceDebounceTimer = null;
-        }
-        session.presenceDebounceTimer = setRoomTimeout(function () {
-          session.presenceDebounceTimer = null;
-          if (!session.active || session.destroyed || session.destroying) return;
-          if (!session.presenceEnabled || !session.keyConfirmed || !session.ratchet) return;
-          broadcastPresenceState(currentPresenceState());
-        }, 300);
+        if (session.presenceMachine) session.presenceMachine.notify();
       }
 
       function appendPresenceNotice(state) {
         if (state !== "away" && state !== "active") return;
-        if (session.lastPresenceState === state) return;
-        session.lastPresenceState = state;
         const notice = document.createElement("div");
         notice.className = "system-notice";
         notice.setAttribute("role", "status");
@@ -5369,6 +5526,70 @@
         return card;
       }
 
+      function clearLocalTypingTimers() {
+        if (session.typingDebounceTimer !== null) {
+          clearRoomTimeout(session.typingDebounceTimer);
+          session.typingDebounceTimer = null;
+        }
+        if (session.typingStopTimer !== null) {
+          clearRoomTimeout(session.typingStopTimer);
+          session.typingStopTimer = null;
+        }
+      }
+
+      function broadcastTypingControl(type) {
+        if ((type !== "TYPING" && type !== "TYPING_STOP") ||
+            !session.active || session.destroyed || session.destroying ||
+            !session.keyConfirmed || !session.ratchet || !hasOpenRelayTransport()) return Promise.resolve();
+        if (session.typingSeq >= Number.MAX_SAFE_INTEGER) return Promise.resolve();
+        session.typingSeq += 1;
+        const allowed = function () {
+          return session.active && !session.destroyed && !session.destroying &&
+            session.keyConfirmed && session.ratchet && hasOpenRelayTransport();
+        };
+        return broadcastPacket({
+          t: type,
+          sid: session.sessionId,
+          seq: session.typingSeq
+        }, true, false, allowed);
+      }
+
+      function stopLocalTyping(sendStop) {
+        clearLocalTypingTimers();
+        if (!session.typingActive) return;
+        session.typingActive = false;
+        if (sendStop !== false && session.active && !session.destroyed &&
+            !session.destroying && session.keyConfirmed && session.ratchet) {
+          broadcastTypingControl("TYPING_STOP");
+        }
+      }
+
+      function scheduleLocalTyping() {
+        if (session.typingDebounceTimer !== null) clearRoomTimeout(session.typingDebounceTimer);
+        if (session.typingStopTimer !== null) clearRoomTimeout(session.typingStopTimer);
+        session.typingDebounceTimer = setRoomTimeout(function () {
+          session.typingDebounceTimer = null;
+          if (!session.typingEnabled || !session.active || session.destroyed ||
+              session.destroying || !session.keyConfirmed || !session.ratchet ||
+              session.peerState !== "connected" || !hasOpenRelayTransport() || document.hidden ||
+              (typeof document.hasFocus === "function" && !document.hasFocus()) ||
+              !msgInput.value.trim()) {
+            stopLocalTyping(true);
+            return;
+          }
+          const now = Date.now();
+          if (!session.typingActive || now - session.lastTypingSent >= 1400) {
+            session.typingActive = true;
+            session.lastTypingSent = now;
+            broadcastTypingControl("TYPING");
+          }
+          session.typingStopTimer = setRoomTimeout(function () {
+            session.typingStopTimer = null;
+            stopLocalTyping(true);
+          }, 2400);
+        }, 220);
+      }
+
       function showTypingIndicator() {
         let card = document.getElementById("typing-indicator-card");
         if (!card) {
@@ -5396,11 +5617,15 @@
           messagesContainer.appendChild(card);
         }
         scrollToBottom();
-        if (session.peerTypingTimer) clearRoomTimeout(session.peerTypingTimer);
+        if (session.peerTypingTimer !== null) clearRoomTimeout(session.peerTypingTimer);
         session.peerTypingTimer = setRoomTimeout(hideTypingIndicator, 3500);
       }
 
       function hideTypingIndicator() {
+        if (session.peerTypingTimer !== null) {
+          clearRoomTimeout(session.peerTypingTimer);
+          session.peerTypingTimer = null;
+        }
         const card = document.getElementById("typing-indicator-card");
         if (card && card.parentNode) card.parentNode.removeChild(card);
       }
@@ -5619,15 +5844,19 @@
           session.lastPeerSeen = 0;
           session.lastCoverAt = 0;
           session.lastTypingSent = 0;
+          session.typingActive = false;
+          session.typingDebounceTimer = null;
+          session.typingStopTimer = null;
+          session.typingSeq = 0;
+          session.peerTypingState = { lastSeq: 0 };
+          session.peerPresenceState = { lastSeq: 0, lastState: "" };
           session.safetyCode = "";
           session.presenceEnabled = false;
           session.typingEnabled = false;
           session.coverEnabled = false;
-          session.presenceDebounceTimer = null;
           session.presenceListenerAttached = false;
           session.presenceWindowListenersAttached = false;
           session.visibilityWakeAttached = false;
-          session.lastPresenceState = "";
           session.reconnectTimers = [];
           session.reconnectAttempts = [];
 
@@ -5673,9 +5902,12 @@
       function performWipe(reason) {
         session.coverEnabled = false;
         session.presenceEnabled = false;
+        session.typingEnabled = false;
         session.coverGate.invalidate();
         session.presenceGate.invalidate();
         stopCoverTraffic();
+        stopLocalTyping(false);
+        hideTypingIndicator();
         detachPresenceListener();
         invalidateRoomInit();
         if (session.destroyed && !session.active && !session.roomSecret) {
@@ -5724,7 +5956,6 @@
         session.coverTimer = null;
         session.bootstrapGraceTimer = null;
         session.peerTypingTimer = null;
-        session.presenceDebounceTimer = null;
         destroyConfirmTimer = null;
         destroyBtn.textContent = "Destroy";
         session.reconnectTimers = [];
@@ -5757,6 +5988,14 @@
         session.lastPeerSeen = 0;
         session.lastCoverAt = 0;
         session.lastTypingSent = 0;
+        stopLocalTyping(false);
+        clearLocalTypingTimers();
+        session.typingActive = false;
+        session.typingDebounceTimer = null;
+        session.typingStopTimer = null;
+        session.typingSeq = 0;
+        session.peerTypingState = { lastSeq: 0 };
+        session.peerPresenceState = { lastSeq: 0, lastState: "" };
         session.outboxQueue = [];
         session.seenEventIds.clear();
         session.nonceGuard.clear();
@@ -5769,11 +6008,9 @@
         session.presenceEnabled = false;
         session.typingEnabled = false;
         session.coverEnabled = false;
-        session.presenceDebounceTimer = null;
         session.presenceListenerAttached = false;
         session.presenceWindowListenersAttached = false;
         session.visibilityWakeAttached = false;
-        session.lastPresenceState = "";
         session.peerTypingTimer = null;
         session.peerState = "waiting";
 
@@ -5822,7 +6059,6 @@
         session.coverTimer = null;
         session.bootstrapGraceTimer = null;
         session.peerTypingTimer = null;
-        session.presenceDebounceTimer = null;
         destroyConfirmTimer = null;
         destroyBtn.textContent = "Destroy";
       }
@@ -5831,9 +6067,12 @@
         if (session.destroying && !immediate) return;
         session.coverEnabled = false;
         session.presenceEnabled = false;
+        session.typingEnabled = false;
         session.coverGate.invalidate();
         session.presenceGate.invalidate();
         stopCoverTraffic();
+        stopLocalTyping(false);
+        hideTypingIndicator();
         detachPresenceListener();
         updatePrivacyControlsUi();
         detachVisibilityWake();
@@ -5936,6 +6175,7 @@
         });
         msgInput.value = "";
         msgInput.style.height = "40px";
+        stopLocalTyping(true);
         updateComposerState();
 
         const ready = session.keyConfirmed && session.handshakeAcked &&
@@ -6001,10 +6241,10 @@
         zeroizeBuffer(seed);
       });
 
-      copyLinkBtn.addEventListener("click", function () {
+      copyLinkBtn.addEventListener("click", async function () {
         const url = getInviteUrl();
-        copyToClipboard(url);
-        showToast("Link copied!");
+        const copied = await copyToClipboard(url);
+        showToast(copied ? "Link copied!" : "Link copy failed");
       });
 
       destroyBtn.addEventListener("click", function () {
@@ -6014,9 +6254,11 @@
             destroyConfirmTimer = null;
           }
           destroyBtn.textContent = "Destroy";
+          showToast("Destroying room…");
           destroyRoom("self");
         } else {
           destroyBtn.textContent = "Confirm?";
+          showToast("Press Destroy again to confirm", 3000);
           if (destroyConfirmTimer) clearRoomTimeout(destroyConfirmTimer);
           destroyConfirmTimer = setRoomTimeout(function () {
             destroyBtn.textContent = "Destroy";
@@ -6080,15 +6322,14 @@
         msgInput.style.height = Math.min(msgInput.scrollHeight, 108) + "px";
         updateComposerState();
 
-        const now = Date.now();
         const raw = msgInput.value;
         const bytes = encoder.encode(raw).length;
         if (raw.trim().length > 0 && bytes <= MAX_MESSAGE_BYTES &&
             session.typingEnabled && session.keyConfirmed && session.ratchet &&
-            session.peerState === "connected" &&
-            now - session.lastTypingSent > 1400) {
-          session.lastTypingSent = now;
-          broadcastPacket({ t: "TYPING", sid: session.sessionId }, true);
+            session.peerState === "connected") {
+          scheduleLocalTyping();
+        } else {
+          stopLocalTyping(true);
         }
       });
 
@@ -6104,6 +6345,7 @@
         window.visualViewport.addEventListener("scroll", syncChatViewport);
       }
       window.addEventListener("resize", syncChatViewport);
+      window.addEventListener("blur", function () { stopLocalTyping(true); });
       window.addEventListener("focus", wakeNetworkAndPresence);
       window.addEventListener("pageshow", wakeNetworkAndPresence);
       window.addEventListener("online", wakeNetworkAndPresence);

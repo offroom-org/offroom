@@ -1,8 +1,7 @@
 <p align="center">
-  <img src="./offroom-logo.png" alt="offroom logo" width="96" />
 </p>
 
-<h1 align="center">[ offroom ] v2.1.0</h1>
+<h1 align="center">[ offroom ] v2.2.1</h1>
 
 <p align="center">
   <strong>End-to-end encrypted chat rooms in a single HTML file.</strong><br/>
@@ -23,7 +22,12 @@
 
 Network routing is not Tor-only: users may optionally choose Tor Browser or a VPN, but this client does not enforce Tor and this repository does not include an onion service. Keys, messages, and protocol state exist only in RAM. There is no `localStorage`, `sessionStorage`, cookie, IndexedDB, or analytics. The app makes no third-party runtime requests: scripts and styles are inline, the only non-inline asset reference is the same-origin favicon/social-preview image `./offroom-logo.png` declared in `<head>`, and the only network transports are the pinned relay WebSockets (plus a self-fetch of the document for the live hash when served over HTTP(S)).
 
-## v2.1.0 implementation
+## v2.2.1 implementation
+
+### Unified feedback toast
+
+- All transient action feedback uses one global `role="status"` toast. It is fixed to the horizontal center at the bottom, respects the device safe-area inset, and moves above the chat composer while a room is open.
+- Repeated actions replace the current message and restart one hide timer. The toast does not intercept pointer input. Clipboard feedback reports success only after the Clipboard API or the fallback confirms the copy operation; failures are reported through the same toast. Destroy confirmation and completion notices also use this helper.
 
 ### Double Ratchet with Header Encryption
 
@@ -43,9 +47,10 @@ Network routing is not Tor-only: users may optionally choose Tor Browser or a VP
 
 ### Privacy controls and messaging
 
-- **Privacy panel with independent local controls, all off by default:** Presence controls only whether this device sends its own encrypted focus/visibility away/active state. A peer receives and renders those notices regardless of its own Presence setting; turning local Presence Off immediately detaches the visibility/focus listeners, clears the debounce timer, and invalidates queued Presence sends. A Presence packet whose ratchet encryption has already started is allowed to finish dispatching; dropping a committed ratchet step would desynchronize the session. Cover traffic is a per-device setting: On starts a local 7–15 s scheduling loop without consulting the peer's Cover setting; actual padded mode `0x02` relay packets are emitted only after E2EE key confirmation. Off and Destroy cancel the local timer and invalidate queued/in-flight sends.
+- **Privacy panel with independent local controls, all off by default:** Presence controls only whether this device sends its own encrypted `away`/`active` state. Receivers render valid peer notices regardless of their own Presence toggle. A 220 ms canonical state machine coalesces focus and visibility events, emits only state transitions, and attaches a monotonically increasing `seq`; receivers reject duplicate and stale sequenced notices. Legacy two-field Presence packets remain accepted until a sequenced packet is observed. Off removes listeners, cancels the debounce timer, and invalidates Presence packets still waiting in the send queue. A packet whose ratchet encryption has already started is dispatched atomically; dropping a committed ratchet step would desynchronize the session. `pagehide` destroys the local room rather than sending an unreliable final Presence notice; `pageshow` and successful relay reconnects recheck the settled state. When no relay is open, the Presence state machine and local Typing timers stop until a relay is available again. Cover traffic remains per-device: On starts a local 7–15 s scheduling loop without consulting the peer's setting; actual padded mode `0x02` relay packets are emitted only after E2EE key confirmation. Off and Destroy cancel the local timer and invalidate queued/in-flight sends.
 - **Randomized 12–18 s liveness heartbeat**; the peer is marked `Peer offline` after 45 s without a valid ratchet packet from the locked peer.
 - **1,900 UTF-8 byte message limit.** The composer accepts up to 7,600 UTF-16 code units so multibyte text can be composed; a live byte counter appears only when fewer than 400 bytes remain and turns into an over-limit warning that disables Send. Escape-heavy payloads that still exceed the 2,046-byte encrypted body payload are refused before ratchet advance.
+- **Typing indicator:** input is debounced before sending `TYPING`; activity refreshes are rate-limited, and a `TYPING_STOP` packet is sent on idle, Off, blur, or peer-offline transitions. Both sender-side timers and the receiver's 3.5 s indicator timeout are explicitly cancelled on stop/Destroy/reconnect cleanup.
 - **Self-destruct timer (`Off | 15s | 30s`)** is local and best-effort: TTL is carried inside the encrypted payload, countdowns render on both sides, and expired messages are removed from DOM and RAM. TTL is not remote erasure.
 - **Destroy vs. tab close:** when confirmed, **Destroy** sends an authenticated ratchet-mode `BURN` (best-effort), then wipes local secrets, DOM, timers, listeners, sockets, and URL fragment. **Closing the tab** wipes only that device immediately and sends no `BURN`; the peer sees an offline timeout.
 
@@ -79,16 +84,16 @@ The automated test suite extracts the core **from `index.html`** so it tests the
 Current release artifact:
 
 ```text
-SHA-256: 5dfccbdac3abd944688c8b52df8b87c113fd09a86517624fda2842c3fc495fd0
-Size:    227,517 bytes
-Lines:   6,157 logical lines (6,156 newline characters; no final newline)
+SHA-256: 9cff87cc8ef5712a3511f5d4e06e6fbb174ee1e66584c0e1ad300c040d441aeb
+Size:    236,175 bytes
+Lines:   6,389 logical lines (6,388 newline characters; no final newline)
 ```
 
 ```sh
 sha256sum index.html
 ```
 
-When served over HTTP(S), the landing page also displays a `Live SHA-256` line by fetching its own document bytes with `cache: "no-store"` and hashing them via WebCrypto. Clicking copies the digest. **This self-display alone cannot detect a compromised host**: compare it with the published release checksum (or a Minisign signature over the checksum) obtained from GitHub Releases or another trusted channel. Under `file://`, browser `fetch` of the local file may be unavailable, in which case use `sha256sum index.html`.
+When served over HTTP(S), the landing page displays a `SHA-256` line by fetching its own document bytes with `cache: "no-store"` and hashing them via WebCrypto. Clicking copies the digest. **This self-display alone cannot detect a compromised host**: compare it with the published release checksum (or a Minisign signature over the checksum) obtained from GitHub Releases or another trusted channel. Under `file://`, browser `fetch` of the local file may be unavailable, in which case use `sha256sum index.html`.
 
 ### 3. Run the automated tests and CSP checks
 
@@ -97,11 +102,11 @@ node --test tests/crypto-and-protocol.test.mjs
 node scripts/build-csp.mjs --check
 ```
 
-- The Node suite has **14 tests**: the six v2.0.0 cryptographic/input checks plus eight focused regressions for Presence generation invalidation, independent receiver rendering, debounce and focus/visibility listener cleanup, local Cover scheduling, cancellation of pending cover callbacks, fail-closed Destroy ordering, and ratchet-safe completion of an already-started send. It does not replace two-browser testing or exercise live relay delivery.
+- The Node suite has **30 tests**: the six v2.0.0 cryptographic/input checks plus focused regressions for Presence coalescing, monotonic sequence rejection, independent receiver rendering, cancellation and ratchet-safe send ordering, local Cover scheduling/cancellation, Typing debounce/stop/timeout cleanup, and UI text invariants. It does not replace two-browser testing or exercise live relay delivery.
 - `scripts/build-csp.mjs --update` recomputes and writes the inline script/style hashes into the HTML meta CSP and `_headers`. `scripts/build-csp.mjs --check` then verifies exact synchronization and requires `frame-ancestors 'none'` in `_headers` (a meta policy cannot enforce it).
-- Current CSP hashes (identical in `<meta>` and `_headers`):
-  - script: `sha256-s1pIBNYDYv6t+XxVxekN5vKrLy4gYnGldcI/sWS92+4=`
-  - style: `sha256-AOuNIbekdmEQOLV6PjjxbZ9Xiyrm0pYTjsO2vDI9v+Q=`
+- Current CSP hashes (identical in `<meta>` and `_headers`; regenerate with the commands below):
+  - script: `sha256-zBH2m2TfGs2jOdaYt/eidgXz+hyBBFa+WO9pEKAUK0I=`
+  - style: `sha256-fn/alf+rxfL1GsZNpznBfBEqOmrm8H2pgWwkZgiiUuk=`
 
 ### 4. Compare the Safety Code out of band
 
@@ -113,7 +118,7 @@ Open `index.html` directly via `file://` (no server and no third-party requests;
 
 ### Testing limits
 
-The included suite contains 14 tests, including focused static/lifecycle regression checks. The historical 45-test suite and synthetic two-peer relay/DOM harness were not rerun against this package. Known limitations are listed in `THREAT_MODEL.md`: variable-time BigInt affine Schnorr arithmetic, best-effort JavaScript memory wiping, bearer-token membership, relay metadata and IP visibility, limits of the page-displayed hash, and no remote deletion. The repository contains no onion-service address or configuration, and the client does not detect or enforce Tor.
+The included suite contains 30 tests, including focused state-machine and lifecycle regressions. The historical 45-test suite and synthetic two-peer relay/DOM harness were not rerun against this package. Known limitations are listed in `THREAT_MODEL.md`: variable-time BigInt affine Schnorr arithmetic, best-effort JavaScript memory wiping, bearer-token membership, relay metadata and IP visibility, limits of the page-displayed hash, and no remote deletion. The repository contains no onion-service address or configuration, and the client does not detect or enforce Tor.
 
 
 ### 6. Rebuild the release archive and checksums
@@ -130,18 +135,18 @@ node --check tests/crypto-and-protocol.test.mjs
 find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt
 cd ..
-rm -f offroom-v2.1.0-release.zip offroom-v2.1.0-release.zip.sha256
-zip -qr offroom-v2.1.0-release.zip offroom-v2.1.0
-sha256sum offroom-v2.1.0-release.zip > offroom-v2.1.0-release.zip.sha256
-unzip -t offroom-v2.1.0-release.zip
-sha256sum -c offroom-v2.1.0-release.zip.sha256
+rm -f offroom-v2.2.1-release.zip offroom-v2.2.1-release.zip.sha256
+zip -qr offroom-v2.2.1-release.zip offroom-v2.2.1
+sha256sum offroom-v2.2.1-release.zip > offroom-v2.2.1-release.zip.sha256
+unzip -t offroom-v2.2.1-release.zip
+sha256sum -c offroom-v2.2.1-release.zip.sha256
 ```
 
 ## Project Structure
 
 ```text
 offroom/
-├── index.html                        # Shipped single-file v2.1.0 app (HTML + CSS + inline JS)
+├── index.html                        # Shipped single-file v2.2.1 app (HTML + CSS + inline JS)
 ├── _headers                          # Static-host headers: CSP, HSTS, COOP/CORP, no-store for /*, etc.
 ├── scripts/
 │   └── build-csp.mjs                 # CSP hash updater and verifier
@@ -149,7 +154,7 @@ offroom/
 │   └── crypto-and-protocol.test.mjs  # Cryptographic and privacy-lifecycle regression tests
 ├── PROTOCOL.md                       # v2 wire format, key schedule, ratchet, lifecycle spec
 ├── THREAT_MODEL.md                   # Assets, adversaries, guarantees, residual limitations
-├── SECURITY_AUDIT.md                 # Historical v1.2.0/v2.0.0 notes and v2.1.0 change review
+├── SECURITY_AUDIT.md                 # Historical v1.2.0/v2.0.0/v2.1.0 notes and v2.2.1 change review
 └── README.md
 ```
 
@@ -161,4 +166,5 @@ License: GNU Affero General Public License v3.0 (AGPL-3.0).
 
 ## Disclaimer
 
-For lawful private communication only. Users are solely responsible for all content shared.
+This software is provided under the AGPL-3.0, without warranty of any kind, express or implied. It is not a guarantee of anonymity, availability, secure endpoints, or remote deletion. Review the threat model and deploy only if its limitations are acceptable.
+

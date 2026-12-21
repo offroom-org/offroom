@@ -1,4 +1,4 @@
-# offroom v2.0.0 — Threat Model
+# offroom v2.2.1 — Threat Model
 
 ## Scope and deployment model
 
@@ -30,10 +30,12 @@
 - Transcript-bound key derivation, explicit confirmation flow, peer locking, and a Safety Code intended for out-of-band comparison.
 - Double Ratchet-style chain progression, header encryption, bounded skipped-key storage, packet authentication, and serialization of ratchet operations.
 - Fixed-size padded wire packets and strict message-size handling.
-- Independent Presence send controls: focus and visibility changes are observed through `blur`, `focus`, and `visibilitychange`. Local Off removes those listeners, clears its debounce timer, and invalidates queued sends. A ratchet packet whose encryption already started is dispatched atomically so the send chain is not advanced without delivery. Valid inbound notices are rendered regardless of the local toggle.
+- Independent Presence send controls: focus and visibility changes are coalesced by a 220 ms state machine. Outgoing notices carry a per-session monotonic `seq`; the receiver rejects duplicate/stale sequence values and renders notices regardless of its local toggle. Local Off removes listeners, cancels the debounce timer, and invalidates unsent queued packets. A ratchet packet whose encryption already started is dispatched atomically so the send chain is not advanced without delivery. Legacy unsequenced notices are accepted only until a sequenced notice has been received. `pagehide` wipes the room; `pageshow` and successful relay reconnects request a settled-state recheck. If all relay sockets are down, Presence and Typing timers are stopped until transport returns.
 - Per-device Cover traffic scheduling: local On starts a randomized 7–15 s timer loop without consulting the peer's setting. Actual padded mode `0x02` relay packets require an established E2EE session. Off and Destroy cancel the timer and invalidate queued/in-flight cover sends.
+- Typing lifecycle: input is debounced before `TYPING` sends; `TYPING`/`TYPING_STOP` carry a per-session sequence so a delayed start cannot override a newer stop. `TYPING_STOP` is sent on inactivity, local Off, blur, and peer-offline transitions. The receiver's 3.5 s timeout is cleared explicitly when the indicator is removed. Transport loss, pagehide, and Destroy clear local typing timers and the indicator. Legacy two-field controls are accepted only until the first sequenced control.
 - Safe JSON cloning with prototype-pollution key rejection, bounded parsing, and DOM construction using text APIs rather than HTML injection sinks.
 - No Web Storage, IndexedDB, cookies, analytics, or third-party script/font/style dependencies identified in the supplied HTML.
+- One global fixed-bottom ARIA status toast for action feedback, with pointer events disabled, safe-area-aware placement, chat-composer clearance, and a single replaceable auto-hide timer. Clipboard success is reported only when copying succeeds.
 - SHA-256 hash-pinned inline script and stylesheet policies in the HTML meta CSP and `_headers`.
 - Static response headers include no-store directives, framing restrictions, MIME sniffing protection, referrer policy, and cross-origin isolation policies.
 
@@ -72,7 +74,7 @@ These are code-level controls, not a guarantee that every browser, hosting provi
 
 ## Scope of this release verification
 
-The v2.1.0 automated suite contains 14 tests: the six v2.0.0 cryptographic/input checks plus focused Presence and Cover lifecycle regressions: independent inbound rendering, sender-generation invalidation, focus/visibility listener cleanup, local cover scheduling, cancellation of pending callbacks, and fail-closed Destroy ordering. `scripts/build-csp.mjs --update` writes current inline hashes to both CSP policies; `--check` verifies the hashes and selected CSP/source-sink constraints. These checks do not prove complete protocol correctness, browser compatibility, live relay delivery, Tor routing, or resistance to a compromised host.
+The v2.2.1 automated suite contains 30 tests: the six v2.0.0 cryptographic/input checks plus focused regressions for Presence event coalescing, monotonic sequence rejection, independent inbound rendering, Off cancellation and ratchet-safe dispatch, Cover scheduling/cancellation/Destroy ordering, Typing debounce and timer cleanup, and UI text invariants. `scripts/build-csp.mjs --update` writes current inline hashes to both CSP policies; `--check` verifies the hashes and selected CSP/source-sink constraints. These checks do not prove complete protocol correctness, browser compatibility, live relay delivery, Tor routing, or resistance to a compromised host.
 
 
 ## License and disclaimer
