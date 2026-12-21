@@ -1,4 +1,5 @@
 <p align="center">
+  <img src="./offroom-logo.png" alt="offroom logo" width="96" />
 </p>
 
 <h1 align="center">[ offroom ] v2.2.1</h1>
@@ -166,5 +167,4 @@ License: GNU Affero General Public License v3.0 (AGPL-3.0).
 
 ## Disclaimer
 
-This software is provided under the AGPL-3.0, without warranty of any kind, express or implied. It is not a guarantee of anonymity, availability, secure endpoints, or remote deletion. Review the threat model and deploy only if its limitations are acceptable.
-
+For lawful private communication only. Users are solely responsible for all content shared.
